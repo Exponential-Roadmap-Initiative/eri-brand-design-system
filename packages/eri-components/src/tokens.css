@@ -54,13 +54,13 @@
     /* The five-step grade scale: 0 Not started, 1 Started planning, 2 Taking action, 3 Advancing, 4 Leading */
     --eri-grade-0-bg: #fee2e2;
     --eri-grade-0-fg: #7f1d1d;
-    --eri-grade-1-bg: #e0f2fe;
+    --eri-grade-1-bg: #8cc4f0;
     --eri-grade-1-fg: #0c4a6e;
-    --eri-grade-2-bg: #fef0c7;
-    --eri-grade-2-fg: #733b00;
+    --eri-grade-2-bg: #d08c1f;
+    --eri-grade-2-fg: #3a2300;
     --eri-grade-3-bg: #24753b;
     --eri-grade-3-fg: #ffffff;
-    --eri-grade-4-bg: #1b5e30;
+    --eri-grade-4-bg: #0f3a1c;
     --eri-grade-4-fg: #ffffff;
 
     /* The five pillars. swatch: the confirmed signature colour, for fills only, with --eri-pillar-fg as text on it.
@@ -198,13 +198,13 @@
 
     --eri-grade-0-bg: #3b1818;
     --eri-grade-0-fg: #fca5a5;
-    --eri-grade-1-bg: #132c3d;
-    --eri-grade-1-fg: #93c5fd;
-    --eri-grade-2-bg: #3a2a0e;
-    --eri-grade-2-fg: #fcd34d;
+    --eri-grade-1-bg: #275a88;
+    --eri-grade-1-fg: #ffffff;
+    --eri-grade-2-bg: #b07514;
+    --eri-grade-2-fg: #1a1000;
     --eri-grade-3-bg: #4cc36e;
     --eri-grade-3-fg: #07170c;
-    --eri-grade-4-bg: #86e09e;
+    --eri-grade-4-bg: #c9f5d4;
     --eri-grade-4-fg: #081a0d;
 
     --eri-pillar-1-tint: #1f211b;
