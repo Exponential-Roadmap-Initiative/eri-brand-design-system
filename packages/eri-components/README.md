@@ -164,6 +164,23 @@ Both are `EriPageLayout` with its settings chosen. `workflowHeader`, `breadcrumb
 5. Pass `theme` and `onThemeChange` instead of remounting the header with a `key`.
 6. Your bundler must handle `.woff2` files referenced from CSS (Vite and webpack 5 do).
 
+### Moving from 3.0.0 to 3.0.1
+
+The grade colours of steps 1, 2 and 4 changed, so that the five grades can be told apart, also with colour-blindness and without colour. No name, export or prop changed. Grades 0 and 3 are as before.
+
+| Token | Light | Dark |
+|---|---|---|
+| `--eri-grade-1-bg` | `#e0f2fe` to `#8cc4f0` | `#132c3d` to `#275a88` |
+| `--eri-grade-1-fg` | unchanged | `#93c5fd` to `#ffffff` |
+| `--eri-grade-2-bg` | `#fef0c7` to `#d08c1f` | `#3a2a0e` to `#b07514` |
+| `--eri-grade-2-fg` | `#733b00` to `#3a2300` | `#fcd34d` to `#1a1000` |
+| `--eri-grade-4-bg` | `#1b5e30` to `#0f3a1c` | `#86e09e` to `#c9f5d4` |
+
+1. Change the pin.
+2. Use each `-fg` only on its own `-bg`. In dark mode `--eri-grade-2-fg` is now near-black and `--eri-grade-1-fg` white: neither works as coloured text on a page surface.
+3. Grades 1 and 2 are no longer pale tints. Text in another colour on them needs a new look: `--eri-ink` on `--eri-grade-2-bg` is below 4.5:1 in dark mode.
+4. A colour is never the only sign of a grade: show its number or name too.
+
 ### Figure tiles and the part-of-whole bar (2.21.0)
 
 ```tsx
