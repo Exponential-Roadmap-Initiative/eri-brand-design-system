@@ -115,7 +115,7 @@ const TRACK1_STEPS = [
     icon: Package,
     title: "Install @eri/components",
     description: "Pin to the latest stable release — check components.latestVersion in the spec endpoint for the current pin.",
-    code: `pnpm add "github:Exponential-Roadmap-Initiative/eri-brand-design-system#v2.17.0&path:packages/eri-components"`,
+    code: `pnpm add "github:Exponential-Roadmap-Initiative/eri-brand-design-system#<full commit>&path:packages/eri-components"`,
     codeId: "t1-step-03",
   },
   {

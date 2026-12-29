@@ -21,8 +21,8 @@
  *   />
  *
  * RULES (do not override):
- *   - Background: #232323 always — never dark green, white, or any other colour
- *   - Border: border-t border-gray-700 at the top
+ *   - Background: --eri-inverse-bg (#232323) always — never dark green, white, or any other colour
+ *   - Border: 1px --eri-inverse-border at the top
  *   - Logo: ERI dark-mode wordmark SVG (h-7), links to exponentialroadmap.org
  *   - Four columns are fixed — do not add, remove, or reorder them. The one exception is
  *     showContact={false} (ERI Platform and CPR, Nicklas, 10 Nov 2026): the Contact us column is left out
@@ -79,19 +79,19 @@ interface EriAppFooterProps {
 // ── Social icon SVGs ─────────────────────────────────────────────────────────
 
 const LinkedInIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="white" aria-hidden="true">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
   </svg>
 );
 
 const XIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="white" aria-hidden="true">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
   </svg>
 );
 
 const YouTubeIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="white" aria-hidden="true">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
   </svg>
 );
@@ -100,10 +100,10 @@ const YouTubeIcon = () => (
 
 const ColumnHeading = ({ children }: { children: React.ReactNode }) => (
   <div style={{ marginBottom: '1rem' }}>
-    <h3 style={{ color: '#ffffff', fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem', fontFamily: 'inherit' }}>
+    <h3 style={{ color: 'var(--eri-inverse-ink)', fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem', fontFamily: 'inherit' }}>
       {children}
     </h3>
-    <hr style={{ border: 'none', borderTop: '1px solid rgba(255,255,255,0.2)', margin: 0 }} />
+    <hr style={{ border: 'none', borderTop: '1px solid var(--eri-inverse-border)', margin: 0 }} />
   </div>
 );
 
@@ -117,13 +117,13 @@ const FooterTextLink = ({ href, children, accent }: { href: string; children: Re
     style={{
       display: 'block',
       fontSize: '0.875rem',
-      color: accent ? '#93E07D' : 'rgba(255,255,255,0.65)',
+      color: accent ? 'var(--eri-inverse-accent)' : 'var(--eri-inverse-muted)',
       textDecoration: 'none',
       marginBottom: '0.5rem',
       transition: 'color 0.15s',
     }}
-    onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.color = accent ? '#b8f0a0' : '#ffffff'; }}
-    onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.color = accent ? '#93E07D' : 'rgba(255,255,255,0.65)'; }}
+    onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.color = accent ? 'color-mix(in srgb, var(--eri-inverse-accent) 66%, var(--eri-inverse-ink))' : 'var(--eri-inverse-ink)'; }}
+    onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.color = accent ? 'var(--eri-inverse-accent)' : 'var(--eri-inverse-muted)'; }}
   >
     {children}
   </a>
@@ -145,6 +145,7 @@ const SocialButton = ({ href, label, bgColor, children }: { href: string; label:
       height: '36px',
       borderRadius: '6px',
       backgroundColor: bgColor,
+      color: 'var(--eri-inverse-ink)',
       textDecoration: 'none',
       flexShrink: 0,
       transition: 'opacity 0.15s',
@@ -163,9 +164,10 @@ export function EriAppFooter({ appName, tagline, attribution, appLink, showConta
 
   return (
     <footer
-      className="border-t border-gray-700"
+      className="eri-ui"
       style={{
-        backgroundColor: '#232323',
+        backgroundColor: 'var(--eri-inverse-bg)',
+        borderTop: '1px solid var(--eri-inverse-border)',
         paddingInline: 'var(--eri-content-inset, clamp(1rem, 3vw, 2rem))',
         paddingTop: '2.5rem',
         paddingBottom: '2rem',
@@ -187,7 +189,7 @@ export function EriAppFooter({ appName, tagline, attribution, appLink, showConta
           />
         </a>
         {tagline && (
-          <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8125rem', marginTop: '0.5rem', maxWidth: '28rem', margin: '0.5rem 0 0' }}>
+          <p style={{ color: 'var(--eri-inverse-muted)', fontSize: '0.8125rem', marginTop: '0.5rem', maxWidth: '28rem', margin: '0.5rem 0 0' }}>
             {tagline}
           </p>
         )}
@@ -244,21 +246,21 @@ export function EriAppFooter({ appName, tagline, attribution, appLink, showConta
             <SocialButton
               href="https://www.linkedin.com/company/exponentialroadmapinitiative/"
               label="Follow on LinkedIn"
-              bgColor="#007BB6"
+              bgColor="var(--eri-social-linkedin)"
             >
               <LinkedInIcon />
             </SocialButton>
             <SocialButton
               href="https://x.com/ExpRoadmap"
               label="Follow on X"
-              bgColor="#1D1D1D"
+              bgColor="var(--eri-social-x)"
             >
               <XIcon />
             </SocialButton>
             <SocialButton
               href="https://www.youtube.com/@ExponentialRoadmapInitiative"
               label="Follow on YouTube"
-              bgColor="#A82400"
+              bgColor="var(--eri-social-youtube)"
             >
               <YouTubeIcon />
             </SocialButton>
@@ -280,7 +282,7 @@ export function EriAppFooter({ appName, tagline, attribution, appLink, showConta
       {/* Bottom bar */}
       <div
         style={{
-          borderTop: '1px solid rgba(255,255,255,0.1)',
+          borderTop: '1px solid var(--eri-inverse-border)',
           paddingTop: '1rem',
           display: 'flex',
           flexWrap: 'wrap',
@@ -288,11 +290,11 @@ export function EriAppFooter({ appName, tagline, attribution, appLink, showConta
           gap: '0.5rem',
         }}
       >
-        <p style={{ fontSize: '0.8125rem', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+        <p style={{ fontSize: '0.8125rem', color: 'var(--eri-inverse-muted)', margin: 0 }}>
           © {year} Exponential Roadmap Initiative. {appName}.
         </p>
         {attribution && (
-          <p style={{ fontSize: '0.8125rem', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--eri-inverse-muted)', margin: 0 }}>
             {attribution}
           </p>
         )}

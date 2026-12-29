@@ -42,6 +42,8 @@ export interface EriMenu {
   appTitle?: string;
   /** The app's own sections: the left sidebar on desktop, the first block of the menu panel on narrow screens. */
   appSections?: EriNavSection[];
+  /** Drawn at the foot of the sidebar, and under the same sections in the panel on narrow screens: your theme switch, for example (3.0.0). */
+  sidebarFoot?: React.ReactNode;
   /** Accessible name of the sidebar landmark. Defaults to `appTitle`, then "Application sections". */
   sidebarLabel?: string;
   /**

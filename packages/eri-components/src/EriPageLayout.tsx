@@ -1,5 +1,5 @@
 /**
- * EriPageLayout — ERI Brand Design System v2.20.0
+ * EriPageLayout — ERI Brand Design System v3.0.0
  *
  * Canonical layout wrapper for all ERI applications.
  * Renders EriAppHeader and EriAppFooter ONCE, wrapping all page content.
@@ -47,27 +47,28 @@
  *     `menu` is given and to false otherwise (existing apps clear the header themselves).
  *   - mainId: sets the id of the <main> element EriPageLayout draws, for a skip link. A page inside the layout draws no <main> of its own.
  *   - The --eri-content-inset CSS variable must be defined in index.css (see below)
+ *   - workflowHeader: an optional band above the page, beside the sidebar: the steps of a workflow and the job it is about (3.0.0).
+ *     breadcrumbs draws EriBreadcrumbBar above it, so the order is the same on every page.
  *   - Each page's outermost div must set its own background (e.g. bg-[#F9FAFB]) — the layout wrapper
  *     sets var(--eri-header-bg) (default #232323) on the outer shell; pages must override this for their own content area
  *     (with `menu`, the layout paints the content area with var(--background))
  *   - Without `menu` or clearHeader, EriPageLayout does NOT add padding — pages must clear the fixed header themselves
  *
  * THEME TOGGLE (showThemeToggle):
- *   - Dark mode is the ERI default — it saves display energy on OLED screens
- *   - Set showThemeToggle={true} to let users opt in to light mode
- *   - Add the FOLC-prevention script to index.html <head> to avoid flash of light content:
+ *   - Light mode is the default (3.0.0); set showThemeToggle={true} to draw the light/dark switch
+ *   - An app that owns the mode passes `theme` and `onThemeChange`; the header then follows it without a remount
+ *   - Add the FOLC-prevention script to index.html <head> to avoid a flash of light content for a reader who chose dark (not needed if the app sets the class itself):
  *
  *     <script>
  *       (function() {
  *         var t = localStorage.getItem('eri-theme');
- *         if (!t || t === 'dark') document.documentElement.classList.add('dark');
+ *         if (t === 'dark') document.documentElement.classList.add('dark');
  *       })();
  *     </script>
  *
  * HEADER THEMING (headerTheme):
  *   - 'dark' (default): header is always #232323 — the ERI standard.
  *   - 'auto': header responds to active theme. White background + full-colour logo in light mode.
- *     Use together with showThemeToggle={true}.
  *
  * Required in index.css:
  *   :root {
@@ -84,6 +85,7 @@ import { EriStatusValue } from './EriStatusBadge';
 import { EriContactUsButton } from './EriContactUsButton';
 import { EriNavDrawer } from './EriNavDrawer';
 import { EriAppSidebar } from './EriAppSidebar';
+import { EriBreadcrumbBar, EriBreadcrumbItem } from './EriBreadcrumbBar';
 import type { EriMenu } from './EriNav';
 
 interface EriPageLayoutProps {
@@ -134,17 +136,17 @@ interface EriPageLayoutProps {
   logoHref?: string;
   /**
    * Show the dark/light mode toggle button in the header.
-   * Dark mode is the ERI default — it saves display energy on OLED screens.
-   * Set to true to let users opt in to light mode.
-   * Add the FOLC-prevention script to index.html <head> (see component JSDoc above).
-   * Defaults to false.
+   * Light mode is the default. Defaults to false.
    */
   showThemeToggle?: boolean;
+  /** The mode, owned by the host (3.0.0): the header follows it without a remount. Omit it and the header keeps the mode itself. */
+  theme?: 'light' | 'dark';
+  /** Called with the mode the reader asks for (3.0.0). */
+  onThemeChange?: (theme: 'light' | 'dark') => void;
   /**
    * Header background theming mode.
    * - 'dark' (default): header is always #232323 regardless of active theme.
    * - 'auto': header responds to the active theme — white background in light mode.
-   *   Use together with showThemeToggle={true}.
    * Defaults to 'dark'.
    */
   headerTheme?: 'dark' | 'auto';
@@ -158,6 +160,12 @@ interface EriPageLayoutProps {
    * Defaults to true when `menu` is given, false otherwise.
    */
   clearHeader?: boolean;
+  /** The page's trail, drawn by EriBreadcrumbBar as the first line of the page (3.0.0). */
+  breadcrumbs?: EriBreadcrumbItem[];
+  /** A band between the breadcrumb and the page: a workflow's steps and the job they are about (3.0.0). Left out when empty. */
+  workflowHeader?: React.ReactNode;
+  /** Lets the reader narrow the app sidebar to a strip (3.0.0). Defaults to false. */
+  collapsibleSidebar?: boolean;
   /** id for the <main> element EriPageLayout draws (a skip link's target). */
   mainId?: string;
   /** Page content — without `menu`, include your own drawer here as a sibling to Router */
@@ -181,13 +189,19 @@ export function EriPageLayout({
   logoHref = '/',
   showThemeToggle = false,
   headerTheme = 'dark',
+  theme,
+  onThemeChange,
   menu,
+  breadcrumbs,
+  workflowHeader,
+  collapsibleSidebar = false,
   clearHeader,
   mainId,
   children,
 }: EriPageLayoutProps) {
   // The panel's open state belongs to the layout only when it draws the panel (`menu`); otherwise the app owns it.
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const handleMenuClick = () => {
     onMenuClick?.();
     if (menu) setMenuOpen(true);
@@ -195,9 +209,16 @@ export function EriPageLayout({
   const clear = clearHeader ?? !!menu;
   const showCtaButton = showCTA && !!source && !!sourceLabel && !!returnUrl;
   const hasSidebar = !!menu?.appSections && menu.appSections.length > 0;
+  const page = (
+    <>
+      {breadcrumbs && <EriBreadcrumbBar items={breadcrumbs} linkComponent={menu?.linkComponent} />}
+      {workflowHeader && <div className="eri-workflow-header">{workflowHeader}</div>}
+      {children}
+    </>
+  );
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--eri-header-bg, #232323)' }}>
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--eri-header-bg)' }}>
       <EriAppHeader
         appName={appName}
         status={status}
@@ -212,6 +233,8 @@ export function EriPageLayout({
         logoHref={logoHref}
         showThemeToggle={showThemeToggle}
         headerTheme={headerTheme}
+        theme={theme}
+        onThemeChange={onThemeChange}
       />
 
       {/* Page content — each page must add its own top padding to clear the fixed 64px header */}
@@ -226,11 +249,14 @@ export function EriPageLayout({
               sections={menu!.appSections!}
               label={menu!.sidebarLabel ?? menu!.appTitle ?? 'Application sections'}
               linkComponent={menu!.linkComponent}
+              foot={menu!.sidebarFoot}
+              collapsed={sidebarCollapsed}
+              onCollapsedChange={collapsibleSidebar ? setSidebarCollapsed : undefined}
             />
-            <div className="eri-app-main">{children}</div>
+            <div className="eri-app-main">{page}</div>
           </div>
         ) : (
-          children
+          page
         )}
       </main>
 

@@ -12,7 +12,7 @@
  *   - Always rounded-full pill shape
  *   - Always uppercase tracking-widest
  *   - theme="dark"  → white border + white text (for dark/transparent headers)
- *   - theme="light" → gray border + gray text (for white/light headers)
+ *   - theme="light" → muted text and border, following the page's mode (for light headers and cards)
  *
  * LIVE RULE: When a site goes live, remove the status prop entirely from EriAppHeader.
  *   Do NOT pass status="LIVE" — the convention is no badge = live.
@@ -21,14 +21,12 @@
  * BDS reference: https://eri-brand-design-system.manus.space/#badges
  */
 
-import React from 'react';
-
 export type EriStatusValue = 'ALPHA' | 'BETA' | 'PREVIEW';
 
 interface EriStatusBadgeProps {
   /** The status value to display */
   status: EriStatusValue;
-  /** 'dark' for dark/transparent headers, 'light' for white/light headers */
+  /** 'dark' for dark/transparent headers, 'light' for light headers and for the page's own cards */
   theme?: 'dark' | 'light';
   /** Optional additional className — use only for margin/spacing, never for colour or shape */
   className?: string;
@@ -37,12 +35,13 @@ interface EriStatusBadgeProps {
 export function EriStatusBadge({ status, theme = 'dark', className = '' }: EriStatusBadgeProps) {
   const colours =
     theme === 'dark'
-      ? 'border-white/60 text-white'
-      : 'border-gray-400 text-gray-500';
+      ? { color: 'var(--eri-inverse-ink)', borderColor: 'color-mix(in srgb, var(--eri-inverse-ink) 60%, transparent)' }
+      : { color: 'var(--muted-foreground)', borderColor: 'var(--muted-foreground)' };
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-widest uppercase ${colours} ${className}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-widest uppercase ${className}`}
+      style={colours}
     >
       {status}
     </span>

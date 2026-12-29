@@ -1,0 +1,229 @@
+/* @eri/components 3.0.0 design tokens: the one place an ERI colour, font, space or radius is written.
+
+   - No global reset and no element rules: this file only defines names (and the two self-hosted fonts).
+   - Light is the default; the class `dark` on <html> gives dark mode.
+   - Everything sits in the cascade layer `eri-tokens`, the lowest one when this file is imported first, so a value a host defines itself wins.
+   - `styles.css` already contains this file. Import it on its own only on a page that uses no component.
+   - Contrast (text 4.5:1, borders and focus 3:1, both modes) is measured over every pair in server/componentTokens.test.ts. */
+@layer eri-tokens {
+  @font-face { font-family: "Archivo"; src: url("../fonts/Archivo.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Open Sans"; src: url("../fonts/OpenSans.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+
+  :root {
+    color-scheme: light;
+
+    /* Fonts: Archivo for headings, Open Sans for body text. */
+    --eri-font-heading: "Archivo", system-ui, -apple-system, sans-serif;
+    --eri-font-body: "Open Sans", system-ui, -apple-system, sans-serif;
+    --eri-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Surfaces and text */
+    --eri-canvas: #fafcf9;
+    --eri-surface: #ffffff;
+    --eri-surface-soft: #f6f9f4;
+    --eri-surface-muted: #e8eeea;
+    --eri-ink: #232b26;
+    --eri-muted: #58655e;
+
+    /* Edges: cards and rules, controls, keyboard focus */
+    --eri-border: #7b8980;
+    --eri-control-border: #738077;
+    --eri-focus: #1d5c2e;
+
+    /* The one interactive green, with the text colour that goes on it */
+    --eri-action: #226c37;
+    --eri-action-hover: #195b2c;
+    --eri-action-fg: #ffffff;
+    --eri-action-soft: #f0f6ef;
+
+    /* Status: text, its soft background, its outline */
+    --eri-ok: #155728;
+    --eri-ok-soft: #e6f4ea;
+    --eri-ok-border: #4a8f5e;
+    --eri-warning: #7a4100;
+    --eri-warning-soft: #fef3d6;
+    --eri-warning-border: #a87722;
+    --eri-danger: #8c1d1d;
+    --eri-danger-soft: #fce8e8;
+    --eri-danger-border: #c46060;
+    --eri-info: #134a80;
+    --eri-info-soft: #e6f0fa;
+    --eri-info-border: #4f84b8;
+
+    /* The five-step grade scale: 0 Not started, 1 Started planning, 2 Taking action, 3 Advancing, 4 Leading */
+    --eri-grade-0-bg: #fee2e2;
+    --eri-grade-0-fg: #7f1d1d;
+    --eri-grade-1-bg: #e0f2fe;
+    --eri-grade-1-fg: #0c4a6e;
+    --eri-grade-2-bg: #fef0c7;
+    --eri-grade-2-fg: #733b00;
+    --eri-grade-3-bg: #24753b;
+    --eri-grade-3-fg: #ffffff;
+    --eri-grade-4-bg: #1b5e30;
+    --eri-grade-4-fg: #ffffff;
+
+    /* The five pillars. swatch: the confirmed signature colour, for fills only, with --eri-pillar-fg as text on it.
+       ink: text and lines, on a surface or on the pillar's own tint. */
+    --eri-pillar-fg: #08120b;
+    --eri-pillar-1-swatch: #9aa08c;
+    --eri-pillar-1-tint: #f0f1ee;
+    --eri-pillar-1-ink: #545a47;
+    --eri-pillar-2-swatch: #17b7dd;
+    --eri-pillar-2-tint: #e6f7fc;
+    --eri-pillar-2-ink: #0a6178;
+    --eri-pillar-3-swatch: #00ac58;
+    --eri-pillar-3-tint: #e6f7ee;
+    --eri-pillar-3-ink: #00683a;
+    --eri-pillar-4-swatch: #ff8b00;
+    --eri-pillar-4-tint: #fff3e0;
+    --eri-pillar-4-ink: #8a4700;
+    --eri-pillar-5-swatch: #ff5133;
+    --eri-pillar-5-tint: #fdecea;
+    --eri-pillar-5-ink: #a82a12;
+
+    /* Chart series, in this order; steps chosen for colour-blind separation. Marks only: labels use --eri-ink or --eri-muted. */
+    --eri-chart-1: #2b8045;
+    --eri-chart-2: #3b74d1;
+    --eri-chart-3: #c05a12;
+    --eri-chart-4: #a445a8;
+    --eri-chart-5: #8a7400;
+    /* The Crocodile Economy chart's own fixed encoding: never swapped, the same in both modes */
+    --eri-croc-company: #7dd87a;
+    --eri-croc-nation: #f08070;
+    --eri-croc-growth: #00b4d8;
+
+    /* Header: the standard dark one, and the light one for headerTheme="auto" */
+    --eri-header-bg: #232323;
+    --eri-header-ink: #ffffff;
+    --eri-header-muted: #9ca3af;
+    --eri-header-bg-light: #ffffff;
+    --eri-header-ink-light: #1a1a1a;
+    --eri-header-muted-light: #6b7280;
+
+    /* Always-dark surfaces, the same in both modes: footer and hero */
+    --eri-inverse-bg: #232323;
+    --eri-inverse-ink: #ffffff;
+    --eri-inverse-muted: #b3b3b3;
+    --eri-inverse-border: #7b7b7b;
+    --eri-inverse-accent: #93e07d;
+
+    /* Story pages: the hero surface and the Contact Us / call-to-action button, the same in both modes */
+    --eri-story-hero: #87e873;
+    --eri-story-hero-fg: #1d1d1b;
+    --eri-story-cta: #93e07d;
+    --eri-story-cta-fg: #1a1a1a;
+
+    /* The services' own brand colours, under a white icon in the footer */
+    --eri-social-linkedin: #007bb6;
+    --eri-social-x: #1d1d1d;
+    --eri-social-youtube: #a82400;
+
+    /* Space, radius, shadow */
+    --eri-space-1: 4px;
+    --eri-space-2: 8px;
+    --eri-space-3: 12px;
+    --eri-space-4: 16px;
+    --eri-space-5: 20px;
+    --eri-space-6: 24px;
+    --eri-radius-md: 8px;
+    --eri-shadow-ink: #232b26;
+    --eri-shadow-sm: 0 1px 3px color-mix(in srgb, var(--eri-shadow-ink) 22%, transparent);
+
+    /* @deprecated The names used up to 2.21.0, kept as aliases. The components still read them, so a host that sets one keeps its own value.
+       New code writes the --eri-* name. */
+    --background: var(--eri-canvas);
+    --foreground: var(--eri-ink);
+    --card: var(--eri-surface);
+    --card-foreground: var(--eri-ink);
+    --popover: var(--eri-surface);
+    --popover-foreground: var(--eri-ink);
+    --primary: var(--eri-action);
+    --primary-foreground: var(--eri-action-fg);
+    --secondary: var(--eri-surface-soft);
+    --secondary-foreground: var(--eri-ink);
+    --muted: var(--eri-surface-muted);
+    --muted-foreground: var(--eri-muted);
+    --accent: var(--eri-action-soft);
+    --accent-foreground: var(--eri-ink);
+    --destructive: var(--eri-danger);
+    --destructive-foreground: var(--eri-surface);
+    --success: var(--eri-ok);
+    --warning: var(--eri-warning);
+    --danger: var(--eri-danger);
+    --border: var(--eri-border);
+    --input: var(--eri-control-border);
+    --ring: var(--eri-focus);
+    --font-archivo: var(--eri-font-heading);
+    --radius-lg: var(--eri-radius-md);
+    --shadow-sm: var(--eri-shadow-sm);
+    --space-1: var(--eri-space-1);
+    --space-2: var(--eri-space-2);
+    --space-3: var(--eri-space-3);
+    --space-4: var(--eri-space-4);
+    --space-5: var(--eri-space-5);
+  }
+
+  :root.dark {
+    color-scheme: dark;
+
+    --eri-canvas: oklch(0.09 0 0);
+    --eri-surface: oklch(0.13 0 0);
+    --eri-surface-soft: oklch(0.14 0 0);
+    --eri-surface-muted: oklch(0.2 0 0);
+    --eri-ink: oklch(0.94 0.005 247);
+    --eri-muted: oklch(0.65 0.01 247);
+
+    --eri-border: #646464;
+    --eri-control-border: #6e6e6e;
+    --eri-focus: oklch(0.68 0.14 145);
+
+    --eri-action: oklch(0.59 0.14 145);
+    --eri-action-hover: oklch(0.66 0.15 145);
+    --eri-action-fg: #08120b;
+    --eri-action-soft: oklch(0.17 0.03 145);
+
+    --eri-ok: #9ce6b0;
+    --eri-ok-soft: #163020;
+    --eri-ok-border: #4b9463;
+    --eri-warning: #fbd38d;
+    --eri-warning-soft: #36260c;
+    --eri-warning-border: #a87a2c;
+    --eri-danger: #fca5a5;
+    --eri-danger-soft: #381818;
+    --eri-danger-border: #b55353;
+    --eri-info: #9fd0fb;
+    --eri-info-soft: #152a3d;
+    --eri-info-border: #4983b5;
+
+    --eri-grade-0-bg: #3b1818;
+    --eri-grade-0-fg: #fca5a5;
+    --eri-grade-1-bg: #132c3d;
+    --eri-grade-1-fg: #93c5fd;
+    --eri-grade-2-bg: #3a2a0e;
+    --eri-grade-2-fg: #fcd34d;
+    --eri-grade-3-bg: #4cc36e;
+    --eri-grade-3-fg: #07170c;
+    --eri-grade-4-bg: #86e09e;
+    --eri-grade-4-fg: #081a0d;
+
+    --eri-pillar-1-tint: #1f211b;
+    --eri-pillar-1-ink: #b9bfab;
+    --eri-pillar-2-tint: #0a262e;
+    --eri-pillar-2-ink: #5fd0ec;
+    --eri-pillar-3-tint: #082617;
+    --eri-pillar-3-ink: #4fd08f;
+    --eri-pillar-4-tint: #331f05;
+    --eri-pillar-4-ink: #ffb055;
+    --eri-pillar-5-tint: #361510;
+    --eri-pillar-5-ink: #ff9a85;
+
+    --eri-chart-1: #3a9b55;
+    --eri-chart-2: #5590e8;
+    --eri-chart-3: #d8752a;
+    --eri-chart-4: #c062c4;
+    --eri-chart-5: #a18a1a;
+
+    --eri-shadow-ink: #000000;
+    --eri-shadow-sm: 0 1px 3px color-mix(in srgb, var(--eri-shadow-ink) 60%, transparent);
+  }
+}

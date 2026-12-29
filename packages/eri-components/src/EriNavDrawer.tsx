@@ -83,6 +83,7 @@ export function EriNavDrawer({ open, onClose, menu, status, version, cta }: EriN
                 ))}
               </div>
             ))}
+            {menu.sidebarFoot && <div className="eri-app-sidebar__foot">{menu.sidebarFoot}</div>}
           </nav>
         )}
 

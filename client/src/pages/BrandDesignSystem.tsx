@@ -509,7 +509,7 @@ export default function BrandDesignSystem() {
           <div className="rounded-lg p-6 mb-6 border-l-4 bg-card" style={{ borderLeftColor: '#3ba559' }}>
             <p className="text-sm font-bold text-foreground mb-1">Building an ERI app? Start with Standard Components.</p>
             <p className="text-xs text-muted-foreground leading-relaxed mb-4">
-              The <code className="font-mono bg-green-100 dark:bg-green-900/40 px-1 rounded">@eri/components</code> package ships fourteen canonical components that every ERI public-facing application must use verbatim.
+              The <code className="font-mono bg-green-100 dark:bg-green-900/40 px-1 rounded">@eri/components</code> package ships sixteen canonical components that every ERI public-facing application must use verbatim.
               Install once, import, and the layout, header, hero, footer, status badges, contact button, and Crocodile Economy charts are all handled.
             </p>
             <div className="grid sm:grid-cols-2 gap-2 mb-4">
@@ -527,6 +527,8 @@ export default function BrandDesignSystem() {
                 ["EriTabs",            "The small pill switch for a choice inside a page tab"],
                 ["EriNavDrawer",       "The one menu panel, opened from the right by the header's hamburger; carries the app sections on narrow screens"],
                 ["EriAppSidebar",      "An app's own sections: 224px left sidebar, hidden at 800px and below (the panel carries them)"],
+                ["EriAppShell",        "The frame of a working page: header, menu, collapsible sidebar, breadcrumb, optional workflow header, 1440px workspace"],
+                ["EriStoryShell",      "The frame of a page to read: header with Contact Us, optional hero surface, one reading column, footer"],
                 ["EriBreadcrumbBar",   "One breadcrumb position for every page: 16px under the header, at the content inset"],
               ].map(([name, desc]) => (
                 <div key={name} className="flex gap-2 items-start">
@@ -3375,15 +3377,17 @@ const contactUrl =
               Install <code className="font-mono text-xs bg-gray-800 px-1 rounded">@eri/components</code> once per project.
               Updates propagate automatically to all ERI sites on their next deploy.
             </p>
-            <p className="text-xs text-muted-foreground mb-1">Pin to a stable release (recommended):</p>
-            <pre className="text-xs text-green-400 bg-gray-900 rounded p-3 mb-3 overflow-x-auto font-mono">{`pnpm add "github:Exponential-Roadmap-Initiative/eri-brand-design-system#v2.16.1&path:packages/eri-components"`}</pre>
+            <p className="text-xs text-muted-foreground mb-1">Pin to one full commit of the main branch (recommended):</p>
+            <pre className="text-xs text-green-400 bg-gray-900 rounded p-3 mb-3 overflow-x-auto font-mono">{`pnpm add "github:Exponential-Roadmap-Initiative/eri-brand-design-system#<full commit>&path:packages/eri-components"`}</pre>
             <p className="text-xs text-muted-foreground mb-1">Or track latest (auto-updates on each deploy):</p>
             <pre className="text-xs text-green-400 bg-gray-900 rounded p-3 mb-3 overflow-x-auto font-mono">{`pnpm add "github:Exponential-Roadmap-Initiative/eri-brand-design-system#main&path:packages/eri-components"`}</pre>
             <p className="text-xs text-muted-foreground mb-2">
               Then add the pre-built CSS to <code className="font-mono bg-gray-800 px-1 rounded">client/src/index.css</code>{" "}
-              <strong className="text-white">before</strong> your own styles (required — without this, components will be invisible in Tailwind 4 projects):
+              <strong className="text-white">before</strong> your own styles (required — without this, components will be invisible in Tailwind 4 projects).
+              From v3.0.0 it carries the design tokens and the two self-hosted fonts, and no global reset. A page that uses no component
+              imports <code className="font-mono bg-gray-800 px-1 rounded">@eri/components/tokens.css</code> alone:
             </p>
-            <pre className="text-xs text-green-400 bg-gray-900 rounded p-3 mb-3 overflow-x-auto font-mono">{`@import "@eri/components/dist/eri-components.css";`}</pre>
+            <pre className="text-xs text-green-400 bg-gray-900 rounded p-3 mb-3 overflow-x-auto font-mono">{`@import "@eri/components/styles.css";   /* the same file as dist/eri-components.css, which keeps working */`}</pre>
             <p className="text-xs text-muted-foreground mb-2">
               Then import in <code className="font-mono bg-gray-800 px-1 rounded">App.tsx</code>:
             </p>
@@ -3743,6 +3747,8 @@ export function EriStatusBadge({ status, theme = 'dark', className = '' }) {
                     ["logoHref",          "string?",         "Logo link destination. Defaults to \"/\"."],
                     ["showThemeToggle",   "boolean?",        "Pass true on every ERI app — shows the dark/light mode toggle. Always pair with headerTheme=\"auto\"."],
                     ["headerTheme",       "'dark' | 'auto'?","Default: 'dark' (header always #232323). Pass 'auto' whenever showThemeToggle={true} — makes the header background respond to the active theme. Without 'auto', the header stays dark even in light mode."],
+                    ["theme",             "'light' | 'dark'?",  "v3.0.0. The mode, owned by your app: the header follows it without a remount and leaves <html> and localStorage alone. Omit it and the header keeps the mode itself, light by default."],
+                    ["onThemeChange",     "(theme) => void",    "v3.0.0. Called with the mode the reader asks for. Pass it together with theme."],
                     ["footerTagline",     "string?",         "(EriPageLayout only) One-line tagline shown in the footer below the logo (max 80 chars)"],
                     ["footerAttribution", "string?",         "(EriPageLayout only) Right-aligned attribution string in the footer bottom bar"],
                   ].map(([prop, type, note]) => (
@@ -4271,6 +4277,11 @@ function App() {
                     ["footerAttribution", "string?",           "Right-aligned attribution string in the footer bottom bar"],
                     ["showThemeToggle",   "boolean?",          "Pass true on every ERI app — shows the dark/light mode toggle. Always pair with headerTheme=\"auto\"."],
                     ["headerTheme",       "'dark' | 'auto'?",  "Default: 'dark' (header always #232323). Pass 'auto' whenever showThemeToggle={true} — makes the header respond to the active theme. Without 'auto', the header stays dark even in light mode."],
+                    ["theme",             "'light' | 'dark'?",  "v3.0.0. The mode, owned by your app: the header follows it without a remount and leaves <html> and localStorage alone. Omit it and the header keeps the mode itself, light by default."],
+                    ["onThemeChange",     "(theme) => void",    "v3.0.0. Called with the mode the reader asks for. Pass it together with theme."],
+                    ["breadcrumbs",       "EriBreadcrumbItem[]?", "v3.0.0. The page's trail, drawn by EriBreadcrumbBar as the first line of the page."],
+                    ["workflowHeader",    "ReactNode?",         "v3.0.0. A band between the breadcrumb and the page: a workflow's steps and the job they are about."],
+                    ["collapsibleSidebar","boolean?",           "v3.0.0. Lets the reader narrow the app sidebar to a strip. Default: false."],
                     ["onMenuClick",       "(() => void)?",     "Callback for the hamburger button. Defaults to no-op — hamburger is always visible. Pass () => setMenuOpen(true) to wire your drawer."],
                     ["logoHref",          "string?",           'Logo link destination. Defaults to "/".'],
                     ["children",          "React.ReactNode",   "Page content — include your drawer as a sibling to Router"],

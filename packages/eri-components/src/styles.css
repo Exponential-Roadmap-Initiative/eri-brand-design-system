@@ -1,7 +1,22 @@
-@import "tailwindcss";
+/* The components' styles: the tokens, the utility classes the components use and their own rules. Tailwind's global reset (preflight) is
+   left out on purpose, so a host needs no rewriting of this file; .eri-ui below resets the package's own markup only. */
+@layer eri-tokens, theme, base, components, utilities;
+@import "./tokens.css";
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
 
 /* Scan all component source files to include their utility classes */
 @source "./**/*.tsx";
+
+/* The package's own markup, never a host's: a slot (hero content, account, workflow header, page) is always drawn outside .eri-ui. */
+@layer base {
+  :where(.eri-ui, .eri-ui *) { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+  :where(.eri-ui) :where(h1, h3) { font-size: inherit; font-weight: inherit; }
+  :where(.eri-ui) :where(img, svg) { display: block; vertical-align: middle; }
+  :where(.eri-ui) :where(img) { max-width: 100%; }
+  :where(a.eri-ui, .eri-ui a) { color: inherit; text-decoration: inherit; }
+  :where(.eri-ui) :where(button) { font: inherit; color: inherit; background: transparent; }
+}
 
 /* EriFigureList, EriBarChart and EriTabs. Tokens only: the shared semantic names that both the BDS tokens and the consuming apps define. */
 .eri-figlist { display: flex; flex-direction: column; gap: var(--space-2, 8px); padding: var(--space-5, 20px); background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius-lg, 8px); }
@@ -83,17 +98,8 @@
 .bds-tabs button:focus-visible { outline: 2px solid var(--ring, var(--primary)); outline-offset: 2px; }
 
 /* ---- 2.20.0: header tokens, EriNavDrawer, EriAppSidebar, EriBreadcrumbBar and the layout's content area. ----
-   Tokens only (the shared semantic names), so each app's own mapping decides the colours. The header tokens have one low-specificity default
-   (:where) that an app overrides by defining them anywhere. Responsive rules live here, not in Tailwind classes, because a consuming app's
-   Tailwind never scans this package. */
-:where(:root) {
-  --eri-header-bg: #232323;
-  --eri-header-ink: #ffffff;
-  --eri-header-muted: #9ca3af;
-  --eri-header-bg-light: #ffffff;
-  --eri-header-ink-light: #1a1a1a;
-  --eri-header-muted-light: #6b7280;
-}
+   Tokens only (the shared semantic names), so each app's own mapping decides the colours. Responsive rules live here, not in Tailwind
+   classes, because a consuming app's Tailwind never scans this package. */
 
 /* The layout's content area when it draws the menu: the page's own background and ink, from the header down to the footer. */
 .eri-page-body { background: var(--background); color: var(--foreground); min-height: calc(100vh - var(--eri-header-height, 64px)); }
@@ -142,3 +148,26 @@
 .eri-breadcrumb-bar a { color: var(--primary); text-decoration: none; }
 .eri-breadcrumb-bar a:hover { text-decoration: underline; }
 .eri-breadcrumb-bar [aria-current="page"] { font-weight: 600; }
+
+/* The hero's outline button on hover. */
+.eri-hero-outline:hover { background: color-mix(in srgb, var(--eri-inverse-ink) 10%, transparent); }
+
+/* ---- 3.0.0: the sidebar's foot and collapse switch, the workflow header, and the two shells. ---- */
+@media (min-width: 801px) { .eri-app-sidebar--foot { display: flex; flex-direction: column; } }
+.eri-app-sidebar__foot { margin-top: auto; padding: var(--space-3, 12px) var(--space-3, 12px) 0; }
+.eri-nav-app .eri-app-sidebar__foot { padding-inline: var(--space-4, 16px); }
+.eri-app-sidebar__toggle { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0 var(--space-2, 8px) 0 auto; border: 0; border-radius: 5px; background: transparent; color: var(--foreground); cursor: pointer; }
+.eri-app-sidebar__toggle:hover { background: color-mix(in srgb, var(--primary) 8%, var(--card)); color: var(--primary); }
+.eri-app-sidebar__toggle:focus-visible { outline: 2px solid var(--ring, var(--primary)); outline-offset: 2px; }
+.eri-app-sidebar--collapsed { flex-basis: 53px; width: 53px; overflow: hidden; }
+.eri-workflow-header { margin-top: var(--space-3, 12px); padding: var(--space-2, 8px) var(--eri-content-inset, clamp(1rem, 3vw, 2rem)); background: var(--card); color: var(--foreground); border-block: 1px solid var(--border); }
+.eri-app-shell, .eri-story-shell { font-family: var(--eri-font-body); font-size: 14px; line-height: 1.5; }
+/* Defaults for the page inside a shell; in the base layer, so any class or utility a host uses wins. */
+@layer base {
+  :where(.eri-app-shell__workspace, .eri-story-shell__page) :where(h1, h2, h3) { font-family: var(--eri-font-heading); }
+  :where(.eri-app-shell__workspace, .eri-story-shell__text) :where(a) { color: var(--primary); }
+}
+.eri-app-shell__workspace { box-sizing: border-box; max-width: 1440px; padding: var(--space-4, 16px) var(--eri-content-inset, clamp(1rem, 3vw, 2rem)) 48px; }
+.eri-story-shell__page { min-height: 100vh; background: var(--background); color: var(--foreground); font-size: 16px; line-height: 1.6; }
+.eri-story-shell__hero { background: var(--eri-story-hero); color: var(--eri-story-hero-fg); }
+.eri-story-shell__column { box-sizing: border-box; max-width: calc(72ch + 2 * var(--eri-content-inset, clamp(1rem, 3vw, 2rem))); margin-inline: auto; padding: 32px var(--eri-content-inset, clamp(1rem, 3vw, 2rem)) 64px; }

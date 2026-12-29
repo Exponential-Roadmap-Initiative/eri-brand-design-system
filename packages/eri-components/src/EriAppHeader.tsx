@@ -1,5 +1,5 @@
 /**
- * EriAppHeader — ERI Brand Design System v2.20.0
+ * EriAppHeader — ERI Brand Design System v3.0.0
  *
  * Canonical header for all ERI applications.
  * Renders once in EriPageLayout — never duplicated across page files.
@@ -42,20 +42,22 @@
  *   - No navigation links in the header — use the hamburger drawer
  *
  * THEME TOGGLE (showThemeToggle):
- *   - Dark mode is the ERI default — it saves display energy on OLED screens
- *   - Set showThemeToggle={true} to let users opt in to light mode
- *   - The toggle is self-contained: reads/writes localStorage key "eri-theme"
- *   - The consuming app must apply the "dark" class to <html> on load to prevent
- *     flash of light content (FOLC). Add this to your index.html <head>:
+ *   - Light mode is the default (3.0.0); dark is the reader's choice
+ *   - Set showThemeToggle={true} to draw the light/dark switch
+ *   - Host-controlled (3.0.0): pass `theme` and `onThemeChange` and the host owns the mode. The header then draws the mode it is given,
+ *     asks for a change through onThemeChange, and touches neither <html> nor localStorage. A changed `theme` needs no remount.
+ *   - On its own (no `theme`): reads/writes localStorage key "eri-theme" and sets the "dark" class on <html>
+ *   - On its own, the consuming app must apply the "dark" class to <html> on load to prevent
+ *     a flash of light content for a reader who chose dark. Add this to your index.html <head>:
  *
  *     <script>
  *       (function() {
  *         var t = localStorage.getItem('eri-theme');
- *         if (!t || t === 'dark') document.documentElement.classList.add('dark');
+ *         if (t === 'dark') document.documentElement.classList.add('dark');
  *       })();
  *     </script>
  *
- *   - The toggle applies/removes the "dark" class on <html> and persists to localStorage.
+ *   - On its own, the toggle applies/removes the "dark" class on <html> and persists to localStorage.
  *   - Tailwind dark: variants in the consuming app will respond automatically.
  *
  * HEADER THEMING (headerTheme):
@@ -63,8 +65,7 @@
  *   - 'auto': header responds to the active theme.
  *       Dark mode → #232323 background, white logo (eri-logo-dark-mode.svg), white text
  *       Light mode → #FFFFFF background, full-colour logo (eri-logo-full-color.svg), #1A1A1A text
- *     Use 'auto' when showThemeToggle={true} so the header visually matches the content area.
- *     Requires showThemeToggle={true} — otherwise the user cannot switch to light mode.
+ *     Use 'auto' so the header visually matches the content area.
  *
  * MOBILE LAYOUT NOTE:
  *   The header uses a single <header> element with CSS media queries (via an inline <style>
@@ -81,26 +82,25 @@
  *   - Passing showCTA={!isAuthenticated}: incorrect — show it on public pages, hide it on the ERI Platform and CPR.
  *   - Omitting source/sourceLabel/returnUrl with showCTA=true: CTA will be hidden. All three required.
  *   - Omitting onMenuClick: hamburger renders but does nothing. Always wire to your drawer open handler.
- *   - Using headerTheme="auto" without showThemeToggle={true}: the header will be stuck in dark mode
- *     because the user has no way to switch themes.
+ *   - Using headerTheme="auto" with neither showThemeToggle={true} nor `theme`: the reader has no way to switch.
  *
  * BDS reference: https://eri-brand-design-system.manus.space/#standard-components
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { EriStatusBadge, EriStatusValue } from './EriStatusBadge';
 import { EriContactUsButton } from './EriContactUsButton';
 import { ERI_LOGO_DARK_SRC, ERI_LOGO_LIGHT_SRC } from './eriLogoAssets';
 
 const STORAGE_KEY = 'eri-theme';
 
-/** Read the current theme from localStorage, defaulting to 'dark' */
+/** Read the current theme from localStorage, defaulting to 'light' */
 function readStoredTheme(): 'dark' | 'light' {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === 'light' ? 'light' : 'dark';
+    return stored === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
@@ -162,13 +162,18 @@ interface EriAppHeaderProps {
   logoHref?: string;
   /**
    * Show the dark/light mode toggle button.
-   * Dark mode is the ERI default — it saves display energy on OLED screens.
-   * Set to true to let users opt in to light mode.
-   * The toggle reads/writes localStorage key "eri-theme" and applies the
-   * "dark" class to <html>. Add the FOLC-prevention script to index.html.
+   * Light mode is the default. Without `theme`, the toggle reads/writes localStorage key "eri-theme" and
+   * applies the "dark" class to <html>; with `theme`, it only calls onThemeChange.
    * Defaults to false.
    */
   showThemeToggle?: boolean;
+  /**
+   * The mode, owned by the host (3.0.0). When given, the header follows it without a remount and never
+   * reads or writes localStorage or <html>. Omit it and the header keeps the mode itself.
+   */
+  theme?: 'light' | 'dark';
+  /** Called with the mode the reader asks for. Required for the toggle to work when `theme` is given. */
+  onThemeChange?: (theme: 'light' | 'dark') => void;
   /**
    * Header background theming mode.
    * - 'dark' (default): header is always #232323 regardless of active theme.
@@ -176,7 +181,6 @@ interface EriAppHeaderProps {
    * - 'auto': header responds to the active theme.
    *   Dark mode → #232323 background, white logo, white text.
    *   Light mode → #FFFFFF background, full-colour logo, #1A1A1A text.
-   *   Use 'auto' together with showThemeToggle={true} so the header matches the content area.
    * Defaults to 'dark'.
    */
   headerTheme?: 'dark' | 'auto';
@@ -196,6 +200,8 @@ export function EriAppHeader({
   logoHref = '/',
   showThemeToggle = false,
   headerTheme = 'dark',
+  theme: hostTheme,
+  onThemeChange,
 }: EriAppHeaderProps) {
   // Dev-mode warning: CTA requested but missing required props
   if (process.env.NODE_ENV !== 'production' && showCTA && (!source || !sourceLabel || !returnUrl)) {
@@ -205,37 +211,39 @@ export function EriAppHeader({
     );
   }
 
-  // Dev-mode warning: headerTheme="auto" without showThemeToggle
-  if (process.env.NODE_ENV !== 'production' && headerTheme === 'auto' && !showThemeToggle) {
+  // Dev-mode warning: headerTheme="auto" with no way to change the mode
+  if (process.env.NODE_ENV !== 'production' && headerTheme === 'auto' && !showThemeToggle && !hostTheme) {
     console.warn(
-      '[EriAppHeader] headerTheme="auto" is set but showThemeToggle={false}. ' +
-      'The user cannot switch themes, so the header will always appear in dark mode. ' +
-      'Pass showThemeToggle={true} to enable the toggle.'
+      '[EriAppHeader] headerTheme="auto" is set without showThemeToggle or theme, so the reader cannot switch modes. ' +
+      'Pass showThemeToggle={true}, or theme and onThemeChange if the app owns the mode.'
     );
   }
 
-  // Theme toggle state — initialised from localStorage, defaults to dark
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => readStoredTheme());
+  // The header's own mode, used only when the host passes no `theme` — initialised from localStorage, defaults to light
+  const [ownTheme, setOwnTheme] = useState<'dark' | 'light'>(() => readStoredTheme());
 
   // Sync to DOM on mount (in case the FOLC script wasn't present)
   useEffect(() => {
-    applyTheme(theme);
+    if (!hostTheme) applyTheme(ownTheme);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const toggleTheme = useCallback(() => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    applyTheme(next);
-  }, [theme]);
+  const isDark = (hostTheme ?? ownTheme) === 'dark';
 
-  const isDark = theme === 'dark';
+  const toggleTheme = () => {
+    const next = isDark ? 'light' : 'dark';
+    if (!hostTheme) {
+      setOwnTheme(next);
+      applyTheme(next);
+    }
+    onThemeChange?.(next);
+  };
 
   // Resolve header appearance based on headerTheme prop and active theme.
-  // Colours come from the header tokens (see styles.css); the second value of each var() is the ERI standard.
+  // Colours come from the header tokens (see tokens.css).
   const isHeaderDark = headerTheme === 'dark' || isDark;
-  const headerBg = isHeaderDark ? 'var(--eri-header-bg, #232323)' : 'var(--eri-header-bg-light, #FFFFFF)';
-  const inkVar = isHeaderDark ? 'var(--eri-header-ink, #FFFFFF)' : 'var(--eri-header-ink-light, #1A1A1A)';
-  const mutedVar = isHeaderDark ? 'var(--eri-header-muted, #9ca3af)' : 'var(--eri-header-muted-light, #6b7280)';
+  const headerBg = isHeaderDark ? 'var(--eri-header-bg)' : 'var(--eri-header-bg-light)';
+  const inkVar = isHeaderDark ? 'var(--eri-header-ink)' : 'var(--eri-header-ink-light)';
+  const mutedVar = isHeaderDark ? 'var(--eri-header-muted)' : 'var(--eri-header-muted-light)';
   const logoSrc = isHeaderDark ? ERI_LOGO_DARK_SRC : ERI_LOGO_LIGHT_SRC;
   const appNameColor = inkVar;
   const pipeDividerColor = `color-mix(in srgb, ${inkVar} ${isHeaderDark ? 20 : 15}%, transparent)`;
@@ -246,7 +254,7 @@ export function EriAppHeader({
   const toggleHoverColor = inkVar;
   const toggleHoverBg = `color-mix(in srgb, ${inkVar} ${isHeaderDark ? 8 : 6}%, transparent)`;
   // Bottom border in light mode to separate header from content
-  const headerBorderBottom = isHeaderDark ? 'none' : `1px solid color-mix(in srgb, ${inkVar} 8%, transparent)`;
+  const headerBorderBottom = isHeaderDark ? 'none' : '1px solid var(--border)';
 
   // Unique scope ID for scoped styles
   const scopeId = 'eri-app-header';
@@ -310,6 +318,7 @@ export function EriAppHeader({
 
       <header
         id={scopeId}
+        className="eri-ui"
         style={{
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50,
           backgroundColor: headerBg,
