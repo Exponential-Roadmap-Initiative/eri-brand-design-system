@@ -3,7 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch, Link, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { ThemeProvider } from "./contexts/ThemeContext";
+import { ThemeProvider, useTheme } from "./contexts/ThemeContext";
 import BrandDesignSystem from "./pages/BrandDesignSystem";
 import Overview from "./pages/Overview";
 import AlignmentTracker from "./pages/AlignmentTracker";
@@ -80,6 +80,7 @@ function TabNav() {
 
 function Router() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const [location] = useLocation();
 
   useEffect(() => {
@@ -100,6 +101,8 @@ function Router() {
         appName="Design and Development Hub"
         version={APP_VERSION}
         showThemeToggle={true}
+        theme={theme}
+        onThemeChange={toggleTheme}
         headerTheme="auto"
         showCTA={true}
         source="bds"

@@ -5,7 +5,8 @@
  * EriPageLayout renders it when you pass the `menu` prop; you rarely use it on its own.
  *
  * WHAT IT HOLDS (top to bottom):
- *   1. On narrow screens (800px and below) the app's own sections (`menu.appSections`), because EriAppSidebar is hidden there.
+ *   1. On narrow screens (800px and below), and while the sidebar is narrowed, the app's own sections (`menu.appSections`) and
+ *      `menu.sidebarFoot`, because EriAppSidebar does not show them then.
  *   2. The platform areas (`menu.platformLinks`) under `menu.platformTitle`.
  *   3. The account slot (`menu.account`), pinned to the foot of the panel: the app's own sign-in / "Your access" control. The
  *      package has no sign-in of its own. The panel is a modal <dialog>, so a control that opens a portaled overlay (a dropdown,
@@ -29,6 +30,8 @@ interface EriNavDrawerProps {
   open: boolean;
   onClose: () => void;
   menu: EriMenu;
+  /** Show the app's sections and their foot at every width, because the sidebar is narrowed (3.0.0). */
+  showSections?: boolean;
   /** Shown in the panel on phones only (the phone header leaves them out). */
   status?: EriStatusValue;
   version?: string;
@@ -36,7 +39,7 @@ interface EriNavDrawerProps {
   cta?: React.ReactNode;
 }
 
-export function EriNavDrawer({ open, onClose, menu, status, version, cta }: EriNavDrawerProps) {
+export function EriNavDrawer({ open, onClose, menu, showSections = false, status, version, cta }: EriNavDrawerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   // Keep the native dialog in step with `open`.
@@ -73,7 +76,7 @@ export function EriNavDrawer({ open, onClose, menu, status, version, cta }: EriN
         onClick={(event) => { if ((event.target as HTMLElement).closest('a[href]')) onClose(); }}
       >
         {hasApp && (
-          <nav className="eri-nav-app" aria-label={menu.appTitle ?? 'Application sections'}>
+          <nav className={`eri-nav-app${showSections ? ' eri-nav-app--shown' : ''}`} aria-label={menu.appTitle ?? 'Application sections'}>
             {menu.appTitle && <p className="eri-nav-heading">{menu.appTitle}</p>}
             {menu.appSections!.map((section, index) => (
               <div key={`${section.title ?? 'section'}-${index}`}>
@@ -83,6 +86,7 @@ export function EriNavDrawer({ open, onClose, menu, status, version, cta }: EriN
                 ))}
               </div>
             ))}
+            {menu.sidebarFoot && <div className="eri-app-sidebar__foot">{menu.sidebarFoot}</div>}
           </nav>
         )}
 

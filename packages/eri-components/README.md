@@ -8,10 +8,10 @@ Canonical shared UI components for all Exponential Roadmap Initiative web applic
 
 ## Installation
 
-Pin to a stable release (recommended):
+Pin to one full commit of `main` (recommended):
 
 ```bash
-pnpm add "github:Exponential-Roadmap-Initiative/eri-brand-design-system#v2.9.0&path:packages/eri-components"
+pnpm add "github:Exponential-Roadmap-Initiative/eri-brand-design-system#<full commit>&path:packages/eri-components"
 ```
 
 Or track latest (auto-updates on each deploy):
@@ -27,10 +27,12 @@ pnpm add "github:Exponential-Roadmap-Initiative/eri-brand-design-system#main&pat
 In your project's global stylesheet (e.g. `client/src/index.css`), add this line **before** your own styles:
 
 ```css
-@import "@eri/components/dist/eri-components.css";
+@import "@eri/components/styles.css";   /* the same file as dist/eri-components.css, which keeps working */
 ```
 
-This is required for all ERI projects using Tailwind 4. Without it, the `EriAppHeader` and `EriAppFooter` components will render in the DOM but be invisible, because Tailwind 4 does not scan `node_modules` by default.
+It holds the design tokens, the two self-hosted fonts and the components' styles, and no global reset (3.0.0). Import it first, before Tailwind and your own styles: its tokens then sit in the lowest cascade layer, and any value you define yourself wins. A page that uses no component imports `@eri/components/tokens.css` alone.
+
+This is required for every ERI project, with or without Tailwind (3.0.0). Without it, the `EriAppHeader` and `EriAppFooter` components will render in the DOM but be invisible, because Tailwind 4 does not scan `node_modules` by default.
 
 ---
 
@@ -88,9 +90,9 @@ Pass `menu` and the layout draws the one menu panel — a bare ☰ at the far ri
 
 - At 800px and below the sidebar is hidden and the same `appSections` are the first block of the panel (they never stack above the page).
 - Below 640px the header leaves out the status badge, version and Contact Us; the panel carries them.
-- `clearHeader` (default true with `menu`) starts the page under the fixed header with `padding-top: var(--eri-header-height)`; the token is 64px from 640px up and 73px below.
+- `clearHeader` (default true with `menu`, `breadcrumbs` or `workflowHeader`) starts the page under the fixed header with `padding-top: var(--eri-header-height)`; the token is 64px from 640px up and 73px below.
 - `EriBreadcrumbBar` is the one breadcrumb position: 16px under the header, at `--eri-content-inset`.
-- Header colours are tokens with the ERI standard as default: `--eri-header-bg` (#232323), `--eri-header-ink` (#ffffff), `--eri-header-muted` (#9ca3af) and a `-light` pair for `headerTheme="auto"`. Define them in your own CSS to override; nothing changes if you do not.
+- Header colours are tokens with the ERI standard as default: `--eri-header-bg`, `--eri-header-ink`, `--eri-header-muted` and a `-light` set for `headerTheme="auto"`. Define them in your own CSS to override; nothing changes if you do not.
 
 ---
 
@@ -107,8 +109,60 @@ Pass `menu` and the layout draws the one menu panel — a bare ☰ at the far ri
 | `EriNavDrawer` | The one menu panel, opened from the right by the header's ☰ (drawn by `EriPageLayout` when you pass `menu`) |
 | `EriAppSidebar` | An app's own sections, 224px on the left; hidden at 800px and below, where the panel carries them |
 | `EriBreadcrumbBar` | One breadcrumb position for every page |
+| `EriAppShell` | The frame of a working page: header, menu, collapsible sidebar, breadcrumb, optional workflow header, 1440px workspace |
+| `EriStoryShell` | The frame of a page to read: header with Contact Us, optional hero surface, one reading column, footer |
 | `EriFigureList` | Key figures: a card of rows, or (`layout="tiles"`) tiles with "of N", a share, one line and one card-level as-of line |
 | `EriPartBar` | A part-of-whole bar with its legend attached; `EriPartSwatch` is the same colour as a small square for table headers |
+
+### Design tokens (3.0.0)
+
+`src/tokens.css` is the one place a colour, font, space or radius is written. Light is the default; the class `dark` on `<html>` gives dark mode.
+
+| Group | Names |
+|---|---|
+| Surfaces, text | `--eri-canvas`, `--eri-surface`, `--eri-surface-soft`, `--eri-surface-muted`, `--eri-ink`, `--eri-muted` |
+| Edges | `--eri-border` (a light line for card edges, rows and dividers), `--eri-control-border` (the outline of a control), `--eri-focus` |
+| The interactive green | `--eri-action`, `--eri-action-hover`, `--eri-action-fg` (text on it), `--eri-action-soft` |
+| Status | `--eri-ok`, `--eri-warning`, `--eri-danger`, `--eri-info`, each with `-soft` and `-border` |
+| Grades | `--eri-grade-0-bg` / `-fg` to `--eri-grade-4-bg` / `-fg` (Not started to Leading) |
+| Pillars | `--eri-pillar-1-swatch`, `-tint`, `-ink` to 5; `--eri-pillar-fg` is the text on a swatch. A swatch is a fill: draw text and lines with `-ink` |
+| Charts | `--eri-chart-1` to `-5`, used in that order |
+| Always dark, story | `--eri-inverse-*`, `--eri-story-hero` / `-fg`, `--eri-story-cta` / `-fg` |
+| Fonts, space, shape | `--eri-font-heading` (Archivo), `--eri-font-body` (Open Sans), `--eri-font-mono`, `--eri-space-1` to `-6`, `--eri-radius-md`, `--eri-shadow-sm` |
+
+The short names used up to 2.21.0 (`--card`, `--primary`, `--border`, `--space-1`…) are deprecated aliases of these. They keep working, and the components still read them, so an app that sets one keeps its own value. `server/componentTokens.test.ts` measures every text pair (at least 4.5:1) and every control border, status border, focus and chart colour (at least 3:1) in both modes. `--eri-border` is decorative and outside the 3:1 rule: never make it the only outline of a control or a state. `ERI_CONTRAST_TABLE=1 pnpm vitest run server/componentTokens.test.ts` prints the figures.
+
+### Light and dark: who owns the mode (3.0.0)
+
+- **Your app:** pass `theme` and `onThemeChange` to `EriPageLayout`, a shell or `EriAppHeader`, and set the `dark` class on `<html>` yourself. The header follows without a remount and never touches `<html>` or `localStorage`.
+- **The header:** pass neither. It keeps the choice in `localStorage` (`eri-theme`), sets the class, and starts in light when nothing is stored (up to 2.21.0 it started in dark).
+
+### The two shells (3.0.0)
+
+```tsx
+<EriAppShell appName="ERI Platform" version="V.2026.12.29" theme={theme} onThemeChange={setTheme}
+  menu={{ platformLinks, appSections, sidebarFoot: <YourThemeSwitch /> }}
+  breadcrumbs={[{ label: 'Applications', href: '/applications' }, { label: 'Assessments' }]}
+  workflowHeader={<YourSteps />}>
+  {/* the page */}
+</EriAppShell>
+
+<EriStoryShell appName="ERI Platform" version="V.2026.12.29" source="story" sourceLabel="Our story" returnUrl={location.href}
+  hero={<><h1>How we assess</h1><p>One method, open to everyone.</p></>}>
+  {/* the text */}
+</EriStoryShell>
+```
+
+Both are `EriPageLayout` with its settings chosen. `workflowHeader`, `breadcrumbs` and `collapsibleSidebar` also work on `EriPageLayout` itself. `menu.sidebarFoot` is drawn at the foot of the sidebar, and in the menu panel on narrow screens and while the sidebar is narrowed; it needs `appSections`. When both are given, `EriAppShell` leaves the switch out of the header.
+
+### Moving from 2.21.0 to 3.0.0
+
+1. Change the pin. Every export, prop and token name of 2.21.0 still works.
+2. Every host must import the package stylesheet, `@eri/components/styles.css`, whether or not it uses Tailwind: the header, footer and Contact Us button no longer carry colours of their own.
+3. If your app relied on this package for a global reset, import one yourself (Tailwind's own `@import "tailwindcss"` has it). Delete any step that rewrote or scoped the package's reset.
+4. If first-time readers should see dark, pass `theme="dark"` or set the mode yourself.
+5. Pass `theme` and `onThemeChange` instead of remounting the header with a `key`.
+6. Your bundler must handle `.woff2` files referenced from CSS (Vite and webpack 5 do).
 
 ### Figure tiles and the part-of-whole bar (2.21.0)
 

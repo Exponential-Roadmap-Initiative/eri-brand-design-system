@@ -4,28 +4,28 @@
  * Part of @eri/components. Zero external dependencies — pure SVG.
  *
  * ── Chart anatomy ────────────────────────────────────────────────────────────
- *   Upper line (GDP / Revenue)   cyan  #00B4D8   — goes positive (above zero)
- *   Lower line (CO₂ emissions)   near-black #1A1A1A — goes negative (below zero)
- *   Fill between lines           green #7DD87A (company) | salmon #F08070 (nation)
- *   Gridlines / axes             light grey #CCCCCC
+ *   Upper line (GDP / Revenue)   --eri-croc-growth (cyan) — goes positive (above zero)
+ *   Lower line (CO₂ emissions)   the text colour — goes negative (below zero)
+ *   Fill between lines           --eri-croc-company (green) | --eri-croc-nation (salmon)
+ *   Gridlines / axes             the border colour
  *   Zero line                    1.5px (thicker than other gridlines at 0.5px)
  *   Fill opacity                 0.75 (gridlines visible through fill)
- *   Background                   white #FFFFFF — no chart background colour
+ *   Background                   the card surface, so the chart follows light and dark (3.0.0)
  *   No border box                horizontal gridlines only
  *   Y-axis                       left side only; no right-side axis
  *   X-axis                       year labels only — no tick marks
  *
  * ── Semantic colour rule ─────────────────────────────────────────────────────
- *   entityType="company"  → green fill  #7DD87A  (private-sector actors)
- *   entityType="nation"   → salmon fill #F08070  (public-sector / supranational)
+ *   entityType="company"  → green fill  (private-sector actors)
+ *   entityType="nation"   → salmon fill  (public-sector / supranational)
  *   This is a semantic encoding — never swap the colours.
  *
  * ── Typography ───────────────────────────────────────────────────────────────
- *   Chart title    Archivo 700 uppercase #232323
- *   Axis labels    Open Sans 400 #666666 11–12px
- *   Tick values    Open Sans 400 #888888 10–11px
- *   Legend labels  Open Sans 400 #555555 10px
- *   Source note    Open Sans 400 #AAAAAA 10px
+ *   Chart title    Archivo 700 uppercase, text colour
+ *   Axis labels    Open Sans 400, muted text, 10px
+ *   Tick values    Open Sans 400, muted text, 10px
+ *   Legend labels  Open Sans 400, muted text, 10px
+ *   Source note    Open Sans 400, muted text, 10px
  *
  * ── Usage ────────────────────────────────────────────────────────────────────
  *   import { EriCrocodileChart } from "@eri/components";
@@ -53,8 +53,6 @@
  *   Introduced: @eri/components v2.14.0
  */
 
-import React from "react";
-
 /** A single data point in the Crocodile Economy chart time series. */
 export interface CrocodileDataPoint {
   /** Year label displayed on the x-axis (e.g. "2013", "14", "2020"). */
@@ -70,8 +68,8 @@ export interface EriCrocodileChartProps {
   title: string;
   /**
    * Entity type — controls the fill colour between the two lines.
-   * "company" → green #7DD87A (private-sector actors)
-   * "nation"  → salmon #F08070 (public-sector / supranational actors)
+   * "company" → green (private-sector actors)
+   * "nation"  → salmon (public-sector / supranational actors)
    * This is a semantic encoding — never swap the colours.
    */
   entityType: "company" | "nation";
@@ -92,14 +90,14 @@ export interface EriCrocodileChartProps {
 
 /** Semantic fill colours — never swap these. */
 const FILL_COLORS: Record<EriCrocodileChartProps["entityType"], string> = {
-  company: "#7DD87A",
-  nation: "#F08070",
+  company: "var(--eri-croc-company)",
+  nation: "var(--eri-croc-nation)",
 };
 
 /** Chart line colours — fixed across all entity types. */
-const LINE_UPPER = "#00B4D8"; // Cyan — GDP / Revenue
-const LINE_LOWER = "#1A1A1A"; // Near-black — CO₂ emissions
-const LINE_GRID = "#CCCCCC";  // Light grey — gridlines and axes
+const LINE_UPPER = "var(--eri-croc-growth)"; // Cyan — GDP / Revenue
+const LINE_LOWER = "var(--foreground)"; // The text colour — CO₂ emissions
+const LINE_GRID = "var(--border)"; // Gridlines and axes
 
 /**
  * EriCrocodileChart — canonical ERI Crocodile Economy decoupling chart.
@@ -167,17 +165,18 @@ export function EriCrocodileChart({
 
   return (
     <div
-      className={`bg-white p-4 rounded-lg border border-gray-100 shadow-sm flex-1 min-w-0 ${className}`}
+      className={`eri-ui p-4 rounded-lg shadow-sm flex-1 min-w-0 ${className}`}
+      style={{ background: "var(--card)", border: "1px solid var(--border)" }}
     >
       {/* ── Chart title ─────────────────────────────────────────────────── */}
       <p
         style={{
-          fontFamily: "'Archivo', sans-serif",
+          fontFamily: "var(--font-archivo)",
           fontWeight: 700,
           fontSize: 13,
           textTransform: "uppercase",
           letterSpacing: "0.04em",
-          color: "#232323",
+          color: "var(--foreground)",
           marginBottom: 8,
         }}
       >
@@ -211,8 +210,8 @@ export function EriCrocodileChart({
                 y={y + 4}
                 textAnchor="end"
                 fontSize={10}
-                fontFamily="'Open Sans', sans-serif"
-                fill="#888888"
+                fontFamily="var(--eri-font-body)"
+                fill="var(--muted-foreground)"
               >
                 {v > 0 ? `+${v}` : v}
               </text>
@@ -251,8 +250,8 @@ export function EriCrocodileChart({
             y={H - 6}
             textAnchor="middle"
             fontSize={10}
-            fontFamily="'Open Sans', sans-serif"
-            fill="#888888"
+            fontFamily="var(--eri-font-body)"
+            fill="var(--muted-foreground)"
           >
             {data[i].year}
           </text>
@@ -266,8 +265,8 @@ export function EriCrocodileChart({
           <span
             style={{
               fontSize: 10,
-              fontFamily: "'Open Sans', sans-serif",
-              color: "#555555",
+              fontFamily: "var(--eri-font-body)",
+              color: "var(--muted-foreground)",
             }}
           >
             {upperLabel}
@@ -278,8 +277,8 @@ export function EriCrocodileChart({
           <span
             style={{
               fontSize: 10,
-              fontFamily: "'Open Sans', sans-serif",
-              color: "#555555",
+              fontFamily: "var(--eri-font-body)",
+              color: "var(--muted-foreground)",
             }}
           >
             {lowerLabel}
@@ -293,8 +292,8 @@ export function EriCrocodileChart({
           <span
             style={{
               fontSize: 10,
-              fontFamily: "'Open Sans', sans-serif",
-              color: "#555555",
+              fontFamily: "var(--eri-font-body)",
+              color: "var(--muted-foreground)",
             }}
           >
             Decoupling gap
@@ -308,8 +307,8 @@ export function EriCrocodileChart({
           className="mt-2"
           style={{
             fontSize: 10,
-            fontFamily: "'Open Sans', sans-serif",
-            color: "#AAAAAA",
+            fontFamily: "var(--eri-font-body)",
+            color: "var(--muted-foreground)",
           }}
         >
           {sourceNote}

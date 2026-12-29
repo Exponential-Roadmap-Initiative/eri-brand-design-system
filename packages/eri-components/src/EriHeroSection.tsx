@@ -224,10 +224,11 @@ export function EriHeroSection({
   /** Shared text block — identical in both variants */
   const textBlock = (
     <div className="text-left">
+      <div className="eri-ui">
       {/* Eyebrow — uppercase Accent Lime, tracking-widest */}
       <p
         className="text-[11px] font-semibold uppercase tracking-widest mb-5"
-        style={{ color: '#93E07D' }}
+        style={{ color: 'var(--eri-inverse-accent)' }}
       >
         {eyebrow}
       </p>
@@ -237,11 +238,11 @@ export function EriHeroSection({
         className="font-extrabold leading-tight mb-6"
         style={{ fontSize: 'clamp(2.5rem, 5vw, 3.75rem)' }}
       >
-        <span className="block" style={{ color: '#93E07D' }}>
+        <span className="block" style={{ color: 'var(--eri-inverse-accent)' }}>
           {titleLine1}
         </span>
         {titleLine2 && (
-          <span className="block text-white">
+          <span className="block" style={{ color: 'var(--eri-inverse-ink)' }}>
             {titleLine2}
           </span>
         )}
@@ -250,7 +251,7 @@ export function EriHeroSection({
       {/* Body paragraph */}
       <p
         className="text-base md:text-lg leading-relaxed mb-8"
-        style={{ color: 'rgba(255, 255, 255, 0.85)' }}
+        style={{ color: 'color-mix(in srgb, var(--eri-inverse-ink) 85%, transparent)' }}
       >
         {body}
       </p>
@@ -261,7 +262,7 @@ export function EriHeroSection({
         <a
           href={primaryCTA.href}
           className="inline-flex items-center justify-center px-6 py-3 rounded-lg text-sm font-semibold transition-opacity hover:opacity-90"
-          style={{ backgroundColor: '#93E07D', color: '#1a1a1a' }}
+          style={{ backgroundColor: 'var(--eri-story-cta)', color: 'var(--eri-story-cta-fg)' }}
         >
           {primaryCTA.label}
         </a>
@@ -270,15 +271,16 @@ export function EriHeroSection({
         {secondaryCTA && (
           <a
             href={secondaryCTA.href}
-            className="inline-flex items-center justify-center px-6 py-3 rounded-lg text-sm font-semibold text-white bg-transparent transition-colors hover:bg-white/10"
-            style={{ border: '2px solid rgba(255, 255, 255, 0.9)' }}
+            className="inline-flex items-center justify-center px-6 py-3 rounded-lg text-sm font-semibold transition-colors eri-hero-outline"
+            style={{ color: 'var(--eri-inverse-ink)', border: '2px solid color-mix(in srgb, var(--eri-inverse-ink) 90%, transparent)' }}
           >
             {secondaryCTA.label}
           </a>
         )}
       </div>
+      </div>
 
-      {/* Optional children slot — stat counters, attribution lines, etc. */}
+      {/* Optional children slot, outside .eri-ui: the host's own content — stat counters, attribution lines, etc. */}
       {children && <div className="mt-8">{children}</div>}
     </div>
   );
@@ -318,7 +320,7 @@ export function EriHeroSection({
           style={{
             width: '1px',
             height: '24px',
-            background: 'rgba(255,255,255,0.35)',
+            background: 'color-mix(in srgb, var(--eri-inverse-ink) 35%, transparent)',
             marginBottom: '6px',
           }}
         />
@@ -332,7 +334,7 @@ export function EriHeroSection({
         >
           <path
             d="M1 1L10 10L19 1"
-            stroke="rgba(255,255,255,0.7)"
+            stroke="color-mix(in srgb, var(--eri-inverse-ink) 70%, transparent)"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -351,7 +353,8 @@ export function EriHeroSection({
       <section
         className="relative min-h-screen flex flex-col justify-center overflow-hidden w-full"
         style={{
-          backgroundColor: '#232323',
+          boxSizing: 'border-box',
+          backgroundColor: 'var(--eri-inverse-bg)',
           paddingTop: '64px',
         }}
       >
@@ -362,7 +365,7 @@ export function EriHeroSection({
         */}
         <div
           className="relative z-10 w-full max-w-screen-xl mx-auto flex flex-col md:flex-row items-center gap-8 md:gap-12"
-          style={{ paddingInline: 'var(--eri-content-inset, clamp(1rem, 3vw, 2rem))' }}
+          style={{ boxSizing: 'border-box', paddingInline: 'var(--eri-content-inset, clamp(1rem, 3vw, 2rem))' }}
         >
           {/* Left column — text block */}
           <div className="flex-1 min-w-0">
@@ -390,6 +393,7 @@ export function EriHeroSection({
     <section
       className="relative min-h-screen flex flex-col justify-center overflow-hidden w-full"
       style={{
+        boxSizing: 'border-box',
         backgroundImage: `url(${backgroundImage})`,
         backgroundSize: 'cover',
         backgroundPosition: '50% 50%',
@@ -401,7 +405,7 @@ export function EriHeroSection({
       {/* Brand dark overlay — #232323 at 82% opacity, NOT pure black */}
       <div
         className="absolute inset-0"
-        style={{ backgroundColor: `rgba(35, 35, 35, ${overlayOpacity})` }}
+        style={{ backgroundColor: `color-mix(in srgb, var(--eri-inverse-bg) ${overlayOpacity * 100}%, transparent)` }}
         aria-hidden="true"
       />
 
@@ -412,7 +416,7 @@ export function EriHeroSection({
       */}
       <div
         className="relative z-10 w-full max-w-screen-xl mx-auto"
-        style={{ paddingInline: 'var(--eri-content-inset, clamp(1rem, 3vw, 2rem))' }}
+        style={{ boxSizing: 'border-box', paddingInline: 'var(--eri-content-inset, clamp(1rem, 3vw, 2rem))' }}
       >
         {/* Text block — max-w-xl keeps text in the left half; right half open for the image */}
         <div className="max-w-xl">

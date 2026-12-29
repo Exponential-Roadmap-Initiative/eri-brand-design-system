@@ -12,16 +12,14 @@
  *   />
  *
  * RULES (do not override):
- *   - Fill: #93E07D (Accent Lime) — NEVER white, gray, or Primary Green
- *   - Text: #1a1a1a (near-black) — NEVER white
+ *   - Fill: --eri-story-cta (#93E07D, Accent Lime) — NEVER white, gray, or Primary Green
+ *   - Text: --eri-story-cta-fg (#1a1a1a, near-black) — NEVER white
  *   - Shape: rounded-lg — NEVER rounded-full or rounded-none
  *   - No icon prefix or suffix — text only
  *   - Label: always "Contact Us" — do not rename
  *
  * BDS reference: https://eri-brand-design-system.manus.space/#contact-us
  */
-
-import React from 'react';
 
 interface EriContactUsButtonProps {
   /** Stable lowercase source ID for this app (e.g. "psm", "hal", "taxonomy") */
@@ -57,8 +55,8 @@ export function EriContactUsButton({
   return (
     <a
       href={href}
-      className={`inline-flex items-center justify-center rounded-lg font-semibold transition-opacity hover:opacity-90 ${padding} ${className}`}
-      style={{ backgroundColor: '#93E07D', color: '#1a1a1a' }}
+      className={`eri-ui inline-flex items-center justify-center rounded-lg font-semibold transition-opacity hover:opacity-90 ${padding} ${className}`}
+      style={{ backgroundColor: 'var(--eri-story-cta)', color: 'var(--eri-story-cta-fg)' }}
     >
       Contact Us
     </a>

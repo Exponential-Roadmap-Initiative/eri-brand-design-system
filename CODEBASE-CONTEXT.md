@@ -28,7 +28,7 @@ This section records key identifiers and version pins that any agent can verify 
 | Item | Current value | Last updated |
 |---|---|---|
 | BDS app version | v3.41.0 — controlled release workflow deployed | 2026-08-18 |
-| `@eri/components` package pin | v2.21.0 — adds EriPartBar and EriPartSwatch, and the "tiles" layout and card-level as-of line on EriFigureList (2.20.0 added EriNavDrawer, EriAppSidebar, EriBreadcrumbBar, header colour tokens and the `menu` prop on EriPageLayout) | 2026-11-10 |
+| `@eri/components` package pin | v3.0.0 — one token file (`tokens.css`, light by default, measured contrast), a stylesheet without a global reset, a header the host can control (`theme`, `onThemeChange`), `workflowHeader`, and the two shells `EriAppShell` and `EriStoryShell` (2.21.0 added EriPartBar and EriPartSwatch, and the "tiles" layout and card-level as-of line on EriFigureList (2.20.0 added EriNavDrawer, EriAppSidebar, EriBreadcrumbBar, header colour tokens and the `menu` prop on EriPageLayout)) | 2026-12-29 |
 | Published project instructions version | v2026.06.22 (id=120001, 5410 chars) — pkill, compaction hard stop, eri-cpr-app/eri-ef-app/eri-emissions/eri-job-status-modal in Tier 3 | 2026-06-22 |
 | Skills registry entry count | 30 skills in SKILLS_METADATA (includes eri-ef-app v2.0.0, eri-cpr-app v1.0.0) | 2026-06-18 |
 | Heartbeat auto-sync | Disabled — unattended registry mutation is replaced by administrator-approved skill releases | 2026-08-18 |
@@ -106,9 +106,9 @@ These are the ground-truth values. If any document, skill, or code contradicts t
 
 ## Standard components — canonical names and current version
 
-Package: `@eri/components` — current pin: **v2.20.0**
+Package: `@eri/components` — current pin: **v3.0.0**
 
-The six canonical component names are:
+The sixteen components are listed in `packages/eri-components/README.md`. The six oldest are:
 
 | Component | Purpose |
 |---|---|
@@ -119,7 +119,7 @@ The six canonical component names are:
 | `EriStatusBadge` | Status pill badge (ALPHA / BETA / PREVIEW / LIVE) |
 | `EriContactUsButton` | Accent Lime CTA linking to the shared contact service |
 
-**There is no component called `EriNavDrawer` or `EriFooter`.** Any reference to these names is a stale error.
+**There is no component called `EriFooter`.** Any reference to that name is a stale error. (`EriNavDrawer` exists since v2.20.0.)
 
 ---
 
@@ -519,7 +519,7 @@ The BDS row in the EriAppHeader props table was also updated to note that it use
 
 ### Theme toggle behaviour
 
-The `EriAppHeader` `showThemeToggle={true}` prop is set. The toggle reads/writes `localStorage` key `eri-theme`. The `ThemeContext` in `App.tsx` listens for `storage` events to stay in sync. The FOLC-prevention script in `client/index.html` ensures the page is dark before React hydrates.
+`ThemeContext` owns the mode (light by default, `localStorage` key `eri-theme`) and passes it to `EriAppHeader` as `theme` and `onThemeChange` (v3.0.0). The script in `client/index.html` sets the `dark` class before React hydrates for a reader who chose dark.
 
 ### Background colour rule confirmed
 
