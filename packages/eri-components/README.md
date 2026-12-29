@@ -32,7 +32,7 @@ In your project's global stylesheet (e.g. `client/src/index.css`), add this line
 
 It holds the design tokens, the two self-hosted fonts and the components' styles, and no global reset (3.0.0). Import it first, before Tailwind and your own styles: its tokens then sit in the lowest cascade layer, and any value you define yourself wins. A page that uses no component imports `@eri/components/tokens.css` alone.
 
-This is required for all ERI projects using Tailwind 4. Without it, the `EriAppHeader` and `EriAppFooter` components will render in the DOM but be invisible, because Tailwind 4 does not scan `node_modules` by default.
+This is required for every ERI project, with or without Tailwind (3.0.0). Without it, the `EriAppHeader` and `EriAppFooter` components will render in the DOM but be invisible, because Tailwind 4 does not scan `node_modules` by default.
 
 ---
 
@@ -90,7 +90,7 @@ Pass `menu` and the layout draws the one menu panel — a bare ☰ at the far ri
 
 - At 800px and below the sidebar is hidden and the same `appSections` are the first block of the panel (they never stack above the page).
 - Below 640px the header leaves out the status badge, version and Contact Us; the panel carries them.
-- `clearHeader` (default true with `menu`) starts the page under the fixed header with `padding-top: var(--eri-header-height)`; the token is 64px from 640px up and 73px below.
+- `clearHeader` (default true with `menu`, `breadcrumbs` or `workflowHeader`) starts the page under the fixed header with `padding-top: var(--eri-header-height)`; the token is 64px from 640px up and 73px below.
 - `EriBreadcrumbBar` is the one breadcrumb position: 16px under the header, at `--eri-content-inset`.
 - Header colours are tokens with the ERI standard as default: `--eri-header-bg`, `--eri-header-ink`, `--eri-header-muted` and a `-light` set for `headerTheme="auto"`. Define them in your own CSS to override; nothing changes if you do not.
 
@@ -153,15 +153,16 @@ The short names used up to 2.21.0 (`--card`, `--primary`, `--border`, `--space-1
 </EriStoryShell>
 ```
 
-Both are `EriPageLayout` with its settings chosen. `workflowHeader`, `breadcrumbs` and `collapsibleSidebar` also work on `EriPageLayout` itself. `menu.sidebarFoot` is drawn at the foot of the sidebar, and in the menu panel on narrow screens; it needs `appSections`. When both are given, `EriAppShell` leaves the switch out of the header.
+Both are `EriPageLayout` with its settings chosen. `workflowHeader`, `breadcrumbs` and `collapsibleSidebar` also work on `EriPageLayout` itself. `menu.sidebarFoot` is drawn at the foot of the sidebar, and in the menu panel on narrow screens and while the sidebar is narrowed; it needs `appSections`. When both are given, `EriAppShell` leaves the switch out of the header.
 
 ### Moving from 2.21.0 to 3.0.0
 
 1. Change the pin. Every export, prop and token name of 2.21.0 still works.
-2. If your app relied on this package for a global reset, import one yourself (Tailwind's own `@import "tailwindcss"` has it). Delete any step that rewrote or scoped the package's reset.
-3. If first-time readers should see dark, pass `theme="dark"` or set the mode yourself.
-4. Pass `theme` and `onThemeChange` instead of remounting the header with a `key`.
-5. Your bundler must handle `.woff2` files referenced from CSS (Vite and webpack 5 do).
+2. Every host must import the package stylesheet, `@eri/components/styles.css`, whether or not it uses Tailwind: the header, footer and Contact Us button no longer carry colours of their own.
+3. If your app relied on this package for a global reset, import one yourself (Tailwind's own `@import "tailwindcss"` has it). Delete any step that rewrote or scoped the package's reset.
+4. If first-time readers should see dark, pass `theme="dark"` or set the mode yourself.
+5. Pass `theme` and `onThemeChange` instead of remounting the header with a `key`.
+6. Your bundler must handle `.woff2` files referenced from CSS (Vite and webpack 5 do).
 
 ### Figure tiles and the part-of-whole bar (2.21.0)
 

@@ -159,7 +159,11 @@
 .eri-app-sidebar__toggle { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0 var(--space-2, 8px) 0 auto; border: 0; border-radius: 5px; background: transparent; color: var(--foreground); cursor: pointer; }
 .eri-app-sidebar__toggle:hover { background: color-mix(in srgb, var(--primary) 8%, var(--card)); color: var(--primary); }
 .eri-app-sidebar__toggle:focus-visible { outline: 2px solid var(--ring, var(--primary)); outline-offset: 2px; }
+.eri-nav-app--shown { display: block; }
 .eri-app-sidebar--collapsed { flex-basis: 53px; width: 53px; overflow: hidden; }
+/* What the layout draws itself above the page: on the page's own background, also when the layout has no menu and paints none. */
+.eri-page-top { display: flow-root; background: var(--background); }
+.eri-story-shell .eri-page-top { padding-bottom: var(--space-3, 12px); }
 .eri-workflow-header { margin-top: var(--space-3, 12px); padding: var(--space-2, 8px) var(--eri-content-inset, clamp(1rem, 3vw, 2rem)); background: var(--card); color: var(--foreground); border-block: 1px solid var(--border); }
 .eri-app-shell, .eri-story-shell { font-family: var(--eri-font-body); font-size: 14px; line-height: 1.5; }
 /* Defaults for the page inside a shell; in the base layer, so any class or utility a host uses wins. */

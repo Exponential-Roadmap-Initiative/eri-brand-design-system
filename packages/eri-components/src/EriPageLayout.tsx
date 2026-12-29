@@ -44,7 +44,7 @@
  *   - App sidebar: `menu.appSections` also draws EriAppSidebar (224px, left, sticky) beside the page on desktop. At 800px and
  *     below it is hidden and the same sections are the first block of the panel.
  *   - clearHeader: adds padding-top: var(--eri-header-height) so the page starts under the fixed header. It defaults to true when
- *     `menu` is given and to false otherwise (existing apps clear the header themselves).
+ *     `menu`, `breadcrumbs` or `workflowHeader` is given and to false otherwise (existing apps clear the header themselves).
  *   - mainId: sets the id of the <main> element EriPageLayout draws, for a skip link. A page inside the layout draws no <main> of its own.
  *   - The --eri-content-inset CSS variable must be defined in index.css (see below)
  *   - workflowHeader: an optional band above the page, beside the sidebar: the steps of a workflow and the job it is about (3.0.0).
@@ -157,7 +157,7 @@ interface EriPageLayoutProps {
   menu?: EriMenu;
   /**
    * Start the page under the fixed header (padding-top: var(--eri-header-height)).
-   * Defaults to true when `menu` is given, false otherwise.
+   * Defaults to true when `menu`, `breadcrumbs` or `workflowHeader` is given, false otherwise.
    */
   clearHeader?: boolean;
   /** The page's trail, drawn by EriBreadcrumbBar as the first line of the page (3.0.0). */
@@ -206,13 +206,18 @@ export function EriPageLayout({
     onMenuClick?.();
     if (menu) setMenuOpen(true);
   };
-  const clear = clearHeader ?? !!menu;
+  // The layout clears the header whenever it draws something itself at the top of the page.
+  const clear = clearHeader ?? (!!menu || !!breadcrumbs || !!workflowHeader);
   const showCtaButton = showCTA && !!source && !!sourceLabel && !!returnUrl;
   const hasSidebar = !!menu?.appSections && menu.appSections.length > 0;
   const page = (
     <>
-      {breadcrumbs && <EriBreadcrumbBar items={breadcrumbs} linkComponent={menu?.linkComponent} />}
-      {workflowHeader && <div className="eri-workflow-header">{workflowHeader}</div>}
+      {(breadcrumbs || workflowHeader) && (
+        <div className="eri-page-top">
+          {breadcrumbs && <EriBreadcrumbBar items={breadcrumbs} linkComponent={menu?.linkComponent} />}
+          {workflowHeader && <div className="eri-workflow-header">{workflowHeader}</div>}
+        </div>
+      )}
       {children}
     </>
   );
@@ -265,6 +270,7 @@ export function EriPageLayout({
           open={menuOpen}
           onClose={() => setMenuOpen(false)}
           menu={menu}
+          showSections={sidebarCollapsed}
           status={status}
           version={version}
           cta={showCtaButton ? (
