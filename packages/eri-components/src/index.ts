@@ -27,6 +27,10 @@ export { default as EriFigureList } from './EriFigureList';
 export type { EriFigureRow, EriFigureListProps } from './EriFigureList';
 export { default as EriTabs } from './EriTabs';
 export type { EriTabsProps } from './EriTabs';
+export { default as EriStepBar } from './EriStepBar';
+export type { EriStep, EriStepBarProps, EriStepPhase, EriStepState } from './EriStepBar';
+export { default as EriInfoPopover } from './EriInfoPopover';
+export type { EriInfoPopoverProps } from './EriInfoPopover';
 
 // Also export the status type
 export type { EriStatusValue } from './EriStatusBadge';
