@@ -175,3 +175,91 @@
 .eri-story-shell__page { min-height: 100vh; background: var(--background); color: var(--foreground); font-size: 16px; line-height: 1.6; }
 .eri-story-shell__hero { background: var(--eri-story-hero); color: var(--eri-story-hero-fg); }
 .eri-story-shell__column { box-sizing: border-box; max-width: calc(72ch + 2 * var(--eri-content-inset, clamp(1rem, 3vw, 2rem))); margin-inline: auto; padding: 32px var(--eri-content-inset, clamp(1rem, 3vw, 2rem)) 64px; }
+
+/* ---- 3.1.0: EriInfoPopover and EriStepBar. New rules, so they read the --eri-* names. No motion. ---- */
+.eri-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.eri-info-button { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; margin: 0; padding: 2px 10px 2px 6px; border: 1px solid var(--eri-control-border); border-radius: 9999px; background: var(--eri-surface); color: var(--eri-ink); font: 600 13px/18px var(--eri-font-body); white-space: nowrap; cursor: pointer; }
+.eri-info-button--icon { width: 32px; padding: 0; }
+.eri-info-button__i { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 9999px; background: var(--eri-action-soft); color: var(--eri-action); font: 800 12px/1 var(--eri-font-heading); }
+.eri-info-button:hover, .eri-info-button[aria-expanded="true"] { border-color: var(--eri-action); background: var(--eri-action-soft); }
+
+/* The box is one scrolling area with its head and foot held in view; `display` is left to the browser, which hides a closed popover.
+   Hidden until its place is worked out. Text properties are set again because the box inherits from wherever its button stands. */
+.eri-popover { position: fixed; inset: auto; visibility: hidden; box-sizing: border-box; width: min(460px, calc(100vw - 24px)); height: auto; max-height: min(580px, calc(100vh - 24px)); margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--eri-action); border-radius: var(--eri-radius-md); background: var(--eri-surface); color: var(--eri-ink); box-shadow: var(--eri-shadow-sm); font: 400 14px/21px var(--eri-font-body); letter-spacing: normal; text-align: start; text-transform: none; white-space: normal; overflow-wrap: break-word; cursor: auto; }
+.eri-popover[data-placed] { visibility: visible; }
+.eri-popover--wide { width: min(580px, calc(100vw - 24px)); }
+@supports (height: 100dvh) { .eri-popover { max-height: min(580px, calc(100dvh - 24px)); } }
+.eri-popover__head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--eri-space-3); padding: var(--eri-space-1) var(--eri-space-1) var(--eri-space-1) var(--eri-space-4); border-bottom: 1px solid var(--eri-border); background: var(--eri-surface); }
+.eri-popover__title { min-width: 0; font: 700 15px/20px var(--eri-font-heading); }
+.eri-popover__close { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--eri-ink); cursor: pointer; }
+.eri-popover__close:hover { background: var(--eri-action-soft); }
+.eri-popover__body { padding: var(--eri-space-3) var(--eri-space-4); }
+.eri-popover__points { display: grid; gap: var(--eri-space-2); margin: 0; padding: 0; list-style: none; }
+.eri-popover__text + .eri-popover__points { margin-top: var(--eri-space-3); }
+.eri-popover__points > li { margin: 0; padding: var(--eri-space-2) var(--eri-space-3); border: 1px solid var(--eri-border); border-radius: 5px; background: var(--eri-surface-soft); }
+.eri-popover__foot { position: sticky; bottom: 0; padding: var(--eri-space-3) var(--eri-space-4); border-top: 1px solid var(--eri-border); background: var(--eri-surface-soft); }
+.eri-popover__links-title { margin: 0 0 var(--eri-space-2); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--eri-muted); }
+.eri-popover__links { display: flex; flex-wrap: wrap; gap: var(--eri-space-2); margin: 0; padding: 0; list-style: none; }
+.eri-popover__links > li { margin: 0; }
+.eri-popover__links a { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 32px; padding: 4px 10px; border: 1px solid var(--eri-ok-border); border-radius: 5px; background: var(--eri-ok-soft); color: var(--eri-ok); font-size: 13px; line-height: 18px; font-weight: 600; text-decoration: none; }
+.eri-popover__links a:hover { text-decoration: underline; }
+
+/* EriStepBar. The row and the narrow form are both in the page; the bar's own width decides which one shows. */
+.eri-steps { container-type: inline-size; min-width: 0; font: 400 14px/20px var(--eri-font-body); color: var(--eri-ink); }
+.eri-steps ol { margin: 0; padding: 0; list-style: none; }
+.eri-steps li { min-width: 0; margin: 0; }
+/* Two shared lines, the phase names and the steps, so every step is as tall as the tallest one. */
+.eri-steps__row { display: grid; grid-template-rows: auto auto; column-gap: 13px; row-gap: var(--eri-space-1); }
+.eri-steps__phase { position: relative; display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.eri-steps__phase + .eri-steps__phase::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: -7px; width: 1px; background: var(--eri-control-border); }
+.eri-steps__phase-name { align-self: end; min-width: 0; min-height: 16px; padding-bottom: 2px; border-bottom: 2px solid var(--eri-border); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--eri-muted); overflow-wrap: break-word; }
+.eri-steps__phase--current .eri-steps__phase-name { border-bottom-color: var(--eri-action); color: var(--eri-action); }
+.eri-steps__places { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--eri-space-1); }
+.eri-steps__step { position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 100%; min-height: 48px; margin: 0; padding: 4px 3px; border: 1px solid var(--eri-control-border); border-radius: 5px; background: var(--eri-surface); color: var(--eri-ink); font: 600 12px/15px var(--eri-font-body); text-align: center; text-decoration: none; cursor: pointer; }
+.eri-steps__name { min-width: 0; max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
+/* One width for every state, so a tick never moves the name beside it. */
+.eri-steps__badge { box-sizing: border-box; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 1px; width: 30px; height: 20px; border: 1px solid var(--eri-control-border); border-radius: 9999px; background: var(--eri-surface-soft); color: var(--eri-ink); font: 700 12px/1 var(--eri-font-heading); }
+.eri-steps__step:hover, .eri-steps__item:is(a):hover, .eri-steps__arrow:not(:disabled):hover { border-color: var(--eri-action); background: var(--eri-action-soft); }
+:is(.eri-steps__step--done, .eri-steps__item--done) .eri-steps__badge { border-color: var(--eri-ok-border); background: var(--eri-ok-soft); color: var(--eri-ok); }
+/* The thicker line takes its pixel from the padding: the size stays. */
+.eri-steps__step--current { padding: 3px 2px; border: 2px solid var(--eri-action); background: var(--eri-action-soft); color: var(--eri-action); }
+:is(.eri-steps__step--current, .eri-steps__item--current) .eri-steps__badge { border-color: var(--eri-action); background: var(--eri-action); color: var(--eri-action-fg); }
+.eri-steps__step--unavailable, .eri-steps__arrow--unavailable { border-style: dashed; color: var(--eri-muted); }
+:is(.eri-steps__step--unavailable, .eri-steps__item--unavailable) .eri-steps__badge { border-style: dashed; background: transparent; color: var(--eri-muted); }
+
+.eri-steps__narrow { display: none; gap: 6px; }
+.eri-steps__controls { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; }
+.eri-steps__arrow, .eri-steps__pick { box-sizing: border-box; display: flex; align-items: center; justify-content: center; height: 44px; margin: 0; padding: 0; border: 1px solid var(--eri-control-border); border-radius: 5px; background: var(--eri-surface); color: var(--eri-ink); cursor: pointer; }
+.eri-steps__arrow:disabled { color: var(--eri-muted); border-color: var(--eri-border); cursor: default; }
+.eri-steps__pick { justify-content: space-between; gap: var(--eri-space-2); padding: 0 var(--eri-space-3); border-color: var(--eri-action); background: var(--eri-action-soft); color: var(--eri-action); font: 600 14px/20px var(--eri-font-body); text-align: start; }
+.eri-steps__pick-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eri-steps__pick-all { flex: none; font-size: 13px; text-decoration: underline; }
+.eri-steps__track { display: flex; gap: 10px; }
+.eri-steps__track > span { display: flex; flex-basis: 0; gap: 3px; }
+.eri-steps__mark { box-sizing: border-box; flex: 1 1 0; height: 6px; border: 1px solid var(--eri-control-border); border-radius: 9999px; background: var(--eri-surface); }
+.eri-steps__mark--done { border-color: var(--eri-ok-border); background: var(--eri-ok-border); }
+.eri-steps__mark--current { border-color: var(--eri-action); background: var(--eri-action); }
+.eri-steps__mark--unavailable { border-style: dashed; }
+
+.eri-steps__list + .eri-steps__list { margin-top: var(--eri-space-3); }
+.eri-steps__list > p { margin: 0 0 var(--eri-space-1); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--eri-muted); }
+.eri-steps__list ol { display: grid; gap: var(--eri-space-1); }
+.eri-steps__item { position: relative; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--eri-space-2); min-height: 44px; padding: 6px var(--eri-space-2); border: 1px solid transparent; border-radius: 5px; color: var(--eri-ink); font-weight: 600; text-decoration: none; }
+.eri-steps__item--current { border-color: var(--eri-action); background: var(--eri-action-soft); color: var(--eri-action); }
+.eri-steps__item--unavailable { color: var(--eri-muted); }
+.eri-steps__reason { grid-column: 2; font-size: 13px; line-height: 18px; font-weight: 400; }
+
+:is(.eri-info-button, .eri-popover, .eri-popover__close, .eri-popover__links a, .eri-steps__step, .eri-steps__arrow, .eri-steps__pick, .eri-steps__item):focus-visible { outline: 2px solid var(--eri-focus); outline-offset: 2px; }
+.eri-popover:focus-visible { outline: none; }
+
+.eri-steps--list .eri-steps__row { display: none; }
+.eri-steps--list .eri-steps__narrow { display: grid; }
+@container (max-width: 429.98px) { .eri-steps--s .eri-steps__row { display: none; } .eri-steps--s .eri-steps__narrow { display: grid; } }
+@container (max-width: 699.98px) { .eri-steps--m .eri-steps__row { display: none; } .eri-steps--m .eri-steps__narrow { display: grid; } }
+@container (max-width: 949.98px) { .eri-steps--l .eri-steps__row { display: none; } .eri-steps--l .eri-steps__narrow { display: grid; } }
+/* Wide enough for the number beside the name. */
+@container (min-width: 720px) { .eri-steps--s .eri-steps__step { flex-direction: row; justify-content: flex-start; gap: 6px; min-height: 40px; padding: 4px 6px; text-align: start; } .eri-steps--s .eri-steps__step--current { padding: 3px 5px; } }
+@container (min-width: 1180px) { .eri-steps--m .eri-steps__step { flex-direction: row; justify-content: flex-start; gap: 6px; min-height: 40px; padding: 4px 6px; text-align: start; } .eri-steps--m .eri-steps__step--current { padding: 3px 5px; } }
+@media (pointer: coarse) { .eri-info-button { min-height: 44px; } .eri-info-button--icon { width: 44px; } .eri-popover__close { width: 44px; height: 44px; } .eri-popover__links a { min-height: 44px; } }
+@media print { .eri-steps, .eri-info-button { display: none; } }

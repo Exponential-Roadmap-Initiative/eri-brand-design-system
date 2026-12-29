@@ -113,6 +113,8 @@ Pass `menu` and the layout draws the one menu panel — a bare ☰ at the far ri
 | `EriStoryShell` | The frame of a page to read: header with Contact Us, optional hero surface, one reading column, footer |
 | `EriFigureList` | Key figures: a card of rows, or (`layout="tiles"`) tiles with "of N", a share, one line and one card-level as-of line |
 | `EriPartBar` | A part-of-whole bar with its legend attached; `EriPartSwatch` is the same colour as a small square for table headers |
+| `EriStepBar` | The steps of a workflow in phases, with their state; on a phone previous, next and a list of all steps |
+| `EriInfoPopover` | "How it works", or a small info button: a titled box with structured text and links |
 
 ### Design tokens (3.0.0)
 
@@ -154,6 +156,53 @@ The short names used up to 2.21.0 (`--card`, `--primary`, `--border`, `--space-1
 ```
 
 Both are `EriPageLayout` with its settings chosen. `workflowHeader`, `breadcrumbs` and `collapsibleSidebar` also work on `EriPageLayout` itself. `menu.sidebarFoot` is drawn at the foot of the sidebar, and in the menu panel on narrow screens and while the sidebar is narrowed; it needs `appSections`. When both are given, `EriAppShell` leaves the switch out of the header.
+
+### The step bar and the info popover (3.1.0)
+
+```tsx
+<EriAppShell … workflowHeader={
+  <EriStepBar label="Review steps" linkComponent={RouterLink}
+    home={{ label: 'Home', heading: 'Overview', href: '/reviews', current: false }}
+    phases={[
+      { label: 'Phase 1 · Setup', steps: [
+        { label: 'Scope', href: '/reviews/7/scope', state: 'done' },
+        { label: 'Sources', href: '/reviews/7/sources', state: 'current' },
+      ] },
+      { label: 'Phase 2 · Result', steps: [
+        { label: 'Report', state: 'unavailable', reason: 'Opens when every source is checked.' },
+      ] },
+    ]} />}>
+
+<EriInfoPopover title="How the review works"
+  points={[{ title: 'Choose', text: 'Pick one organisation.' }, { title: 'Check', text: 'See which sources are on file.' }]}
+  linksTitle="Read more" links={[{ label: 'The full method', href: '/method' }]}>
+  Four short steps, from sources to report.
+</EriInfoPopover>
+<EriInfoPopover iconOnly label="About the score" title="The score">One number from 0 to 4.</EriInfoPopover>
+```
+
+| `EriStepBar` | |
+|---|---|
+| `label` | Accessible name of the bar, and the title of the phone list |
+| `phases` | `{ label, steps }[]`. A step has `label`, `state` and `href`; a step in state `unavailable` has a `reason` instead of a link |
+| `home` | Optional place before step 1, without a number: `{ label, href, heading, current }` |
+| `linkComponent` | Your router's link |
+
+| `EriInfoPopover` | |
+|---|---|
+| `title`, `children`, `points` | The heading, free text and numbered points |
+| `links`, `linksTitle`, `linkComponent` | Links at the foot; a click on one closes the box |
+| `label`, `iconOnly` | The button's text (default "How it works"), or only a round "i" that `label` names |
+| `wide` | 580px instead of 460px |
+
+- States: `done`, `current`, `open`, `unavailable`. The app decides them; the bar only numbers the steps. A state is never shown by colour alone.
+- No part of the bar changes size with the state, so the page does not move between steps. Keep the names and phases the same on every step.
+- Short names: one or two words of up to nine letters stay whole at 1024px beside the sidebar.
+- The bar follows its own width. It becomes previous, "All steps" and next below 430px for up to 6 places (home included), 700px for up to 10 and 950px for up to 14, and always for more.
+- The popover uses the browser's own popover (Chrome 114, Safari 17, Firefox 125 or later). Do not put it inside a `<p>`, a link or a button.
+- Nothing that exists changed: from 3.0.1, change the pin.
+
+![Step bar and info popover, light and dark, desktop and phone](docs/2026-12-29-step-bar-info-popover/step-bar-info-popover-light-dark.png)
 
 ### Moving from 2.21.0 to 3.0.0
 
