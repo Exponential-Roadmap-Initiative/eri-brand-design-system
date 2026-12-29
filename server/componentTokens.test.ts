@@ -99,9 +99,9 @@ const TEXT: [string, string][] = [
   [v("eri-story-cta-fg"), v("eri-story-cta")],
 ];
 
-/** Borders, focus rings and chart marks. */
+/** What identifies a control or a state, and chart marks. --eri-border is left out: a decorative line for card edges, rows and dividers. */
 const EDGES: [string, string][] = [
-  ...["eri-border", "eri-control-border", "eri-focus"].flatMap(t => surfaces.map((s): [string, string] => [v(t), s])),
+  ...["eri-control-border", "eri-focus"].flatMap(t => surfaces.map((s): [string, string] => [v(t), s])),
   ...status.flatMap((s): [string, string][] => [
     [v(`eri-${s}-border`), v(`eri-${s}-soft`)],
     [v(`eri-${s}-border`), v("eri-surface")],
@@ -118,7 +118,7 @@ const EDGES: [string, string][] = [
 const label = (value: string) => value.replace(/var\(--([\w-]+)\)/g, "$1");
 
 describe("@eri/components design tokens", () => {
-  it.each(modes)("every text pair is at least 4.5:1 and every border, focus and chart colour at least 3:1 in %s mode", (mode, scope) => {
+  it.each(modes)("every text pair is at least 4.5:1 and every control border, status border, focus and chart colour at least 3:1 in %s mode", (mode, scope) => {
     const failures: string[] = [];
     for (const [pairs, min] of [[TEXT, 4.5], [EDGES, 3]] as const) {
       for (const [fg, bg] of pairs) {
@@ -132,8 +132,8 @@ describe("@eri/components design tokens", () => {
   });
 
   it("leaves no colour token unmeasured", () => {
-    // Not a pair of their own: the shadow's ink, the chart fills with a fixed meaning, and aliases of a measured token.
-    const exempt = /^--eri-(shadow-ink|croc-\w+)$/;
+    // Not a pair of their own: the decorative border, the shadow's ink and the chart colours with a fixed meaning.
+    const exempt = /^--eri-(border|shadow-ink|croc-\w+)$/;
     const measured = new Set([...TEXT, ...EDGES].flat().flatMap(value => value.match(/--[\w-]+/g) ?? []));
     const colours = Object.keys(light).filter(name => /^(#|oklch)/.test(light[name]) && !exempt.test(name));
     expect(colours.filter(name => !measured.has(name))).toEqual([]);

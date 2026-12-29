@@ -25,8 +25,6 @@
  *   - Responsive CSS is in dist/eri-components.css (.eri-partbar*): below 640px the description moves under the name and count.
  */
 
-import React from 'react';
-
 export type EriPartTone = 'success' | 'warning' | 'danger' | 'primary' | 'muted';
 
 export interface EriPartSegment {

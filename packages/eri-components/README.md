@@ -121,7 +121,7 @@ Pass `menu` and the layout draws the one menu panel — a bare ☰ at the far ri
 | Group | Names |
 |---|---|
 | Surfaces, text | `--eri-canvas`, `--eri-surface`, `--eri-surface-soft`, `--eri-surface-muted`, `--eri-ink`, `--eri-muted` |
-| Edges | `--eri-border`, `--eri-control-border`, `--eri-focus` |
+| Edges | `--eri-border` (a light line for card edges, rows and dividers), `--eri-control-border` (the outline of a control), `--eri-focus` |
 | The interactive green | `--eri-action`, `--eri-action-hover`, `--eri-action-fg` (text on it), `--eri-action-soft` |
 | Status | `--eri-ok`, `--eri-warning`, `--eri-danger`, `--eri-info`, each with `-soft` and `-border` |
 | Grades | `--eri-grade-0-bg` / `-fg` to `--eri-grade-4-bg` / `-fg` (Not started to Leading) |
@@ -130,7 +130,7 @@ Pass `menu` and the layout draws the one menu panel — a bare ☰ at the far ri
 | Always dark, story | `--eri-inverse-*`, `--eri-story-hero` / `-fg`, `--eri-story-cta` / `-fg` |
 | Fonts, space, shape | `--eri-font-heading` (Archivo), `--eri-font-body` (Open Sans), `--eri-font-mono`, `--eri-space-1` to `-6`, `--eri-radius-md`, `--eri-shadow-sm` |
 
-The short names used up to 2.21.0 (`--card`, `--primary`, `--border`, `--space-1`…) are deprecated aliases of these. They keep working, and the components still read them, so an app that sets one keeps its own value. `server/componentTokens.test.ts` measures every text pair (at least 4.5:1) and every border, focus and chart colour (at least 3:1) in both modes; `ERI_CONTRAST_TABLE=1 pnpm vitest run server/componentTokens.test.ts` prints the figures.
+The short names used up to 2.21.0 (`--card`, `--primary`, `--border`, `--space-1`…) are deprecated aliases of these. They keep working, and the components still read them, so an app that sets one keeps its own value. `server/componentTokens.test.ts` measures every text pair (at least 4.5:1) and every control border, status border, focus and chart colour (at least 3:1) in both modes. `--eri-border` is decorative and outside the 3:1 rule: never make it the only outline of a control or a state. `ERI_CONTRAST_TABLE=1 pnpm vitest run server/componentTokens.test.ts` prints the figures.
 
 ### Light and dark: who owns the mode (3.0.0)
 
@@ -153,7 +153,7 @@ The short names used up to 2.21.0 (`--card`, `--primary`, `--border`, `--space-1
 </EriStoryShell>
 ```
 
-Both are `EriPageLayout` with its settings chosen. `workflowHeader`, `breadcrumbs` and `collapsibleSidebar` also work on `EriPageLayout` itself. `menu.sidebarFoot` is drawn at the foot of the sidebar, and in the menu panel on narrow screens; when it is given, `EriAppShell` leaves the switch out of the header.
+Both are `EriPageLayout` with its settings chosen. `workflowHeader`, `breadcrumbs` and `collapsibleSidebar` also work on `EriPageLayout` itself. `menu.sidebarFoot` is drawn at the foot of the sidebar, and in the menu panel on narrow screens; it needs `appSections`. When both are given, `EriAppShell` leaves the switch out of the header.
 
 ### Moving from 2.21.0 to 3.0.0
 

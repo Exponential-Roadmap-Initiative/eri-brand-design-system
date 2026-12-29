@@ -22,7 +22,8 @@
  *   </EriStoryShell>
  *
  * RULES (do not override):
- *   - One theme switch per page: EriAppShell draws the header's switch only when the menu has no `sidebarFoot`.
+ *   - One theme switch per page: EriAppShell leaves the header's switch out only when the menu has both `sidebarFoot` and
+ *     `appSections`, because the foot is drawn under the sections.
  *   - The hero surface always carries dark text (--eri-story-hero-fg). EriHeroSection is its own full-width hero and clears the header
  *     itself: use it through EriPageLayout, not in `hero`.
  */
@@ -38,7 +39,7 @@ export type EriAppShellProps = Omit<LayoutProps, 'headerTheme' | 'clearHeader' |
   menu: EriMenu;
 };
 
-export function EriAppShell({ menu, showThemeToggle = !menu.sidebarFoot, children, ...layout }: EriAppShellProps) {
+export function EriAppShell({ menu, showThemeToggle = !(menu.sidebarFoot && menu.appSections?.length), children, ...layout }: EriAppShellProps) {
   return (
     <div className="eri-app-shell">
       <EriPageLayout {...layout} menu={menu} showThemeToggle={showThemeToggle} headerTheme="auto" showCTA={false} showFooterContact={false} collapsibleSidebar>
