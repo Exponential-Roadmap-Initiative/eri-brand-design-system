@@ -115,6 +115,7 @@ Pass `menu` and the layout draws the one menu panel — a bare ☰ at the far ri
 | `EriPartBar` | A part-of-whole bar with its legend attached; `EriPartSwatch` is the same colour as a small square for table headers |
 | `EriStepBar` | The steps of a workflow in phases, with their state; on a phone previous, next and a list of all steps |
 | `EriInfoPopover` | "How it works", or a small info button: a titled box with structured text and links |
+| `EriGradeMark` | The grade of one action, always with its word: five grades, Yes and No, "Not relevant", or no grade |
 
 ### Design tokens (3.0.0)
 
@@ -203,6 +204,32 @@ Both are `EriPageLayout` with its settings chosen. `workflowHeader`, `breadcrumb
 - Nothing that exists changed: from 3.0.1, change the pin.
 
 ![Step bar and info popover, light and dark, desktop and phone](docs/2026-12-29-step-bar-info-popover/step-bar-info-popover-light-dark.png)
+
+### The grade mark (3.2.0)
+
+```tsx
+<EriGradeMark grade={2} />                            // Taking action
+<EriGradeMark grade="yes" size="small" />             // Yes
+<EriGradeMark grade="not-relevant" />                 // Not relevant
+<EriGradeMark grade={null} label="Missing data" />    // no grade, and why
+```
+
+| `EriGradeMark` | |
+|---|---|
+| `grade` | `0` to `4` (Not started, Started planning, Taking action, Advancing, Leading), `yes`, `no`, `not-relevant`, or `null` for no grade |
+| `label` | Another word: for a scale with words of its own, or why there is no grade. It never changes the colour |
+| `size` | `default`, 24px high on one line, or `small`, 18px, for a dense table |
+
+- One shape for every assessment. The word is always written out, at both sizes; there is no abbreviated form. A screen reader reads the word.
+- A solid edge is a grade, a dashed edge is not. Without colour the five grades go from light to dark (in dark mode from dark to light).
+- Yes has the colour of Advancing and No that of Not started: the word tells them apart.
+- In a narrow column the word breaks between words and is never cut. On paper the mark keeps its fill.
+- Translate your own codes to `grade` in one place in your app. A value outside the scale is drawn as "No grade".
+- It is not a control: put it inside your own link or button.
+- Nothing that exists changed: from 3.1.0, change the pin.
+
+![Every state, light, dark and black and white](docs/2026-12-31-grade-mark/grade-mark-states.png)
+![Narrow and 200% zoom, light and dark](docs/2026-12-31-grade-mark/grade-mark-narrow-zoom.png)
 
 ### Moving from 2.21.0 to 3.0.0
 

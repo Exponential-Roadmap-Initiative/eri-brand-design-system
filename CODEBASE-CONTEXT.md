@@ -28,7 +28,7 @@ This section records key identifiers and version pins that any agent can verify 
 | Item | Current value | Last updated |
 |---|---|---|
 | BDS app version | v3.41.0 — controlled release workflow deployed | 2026-08-18 |
-| `@eri/components` package pin | v3.1.0 — `EriStepBar` and `EriInfoPopover` added (3.0.1: grade colours of steps 1, 2 and 4 changed so the five grades can be told apart) (3.0.0: one token file (`tokens.css`, light by default, measured contrast), a stylesheet without a global reset, a header the host can control (`theme`, `onThemeChange`), `workflowHeader`, and the two shells `EriAppShell` and `EriStoryShell` (2.21.0 added EriPartBar and EriPartSwatch, and the "tiles" layout and card-level as-of line on EriFigureList (2.20.0 added EriNavDrawer, EriAppSidebar, EriBreadcrumbBar, header colour tokens and the `menu` prop on EriPageLayout))) | 2026-12-29 |
+| `@eri/components` package pin | v3.2.0 — `EriGradeMark` added (3.1.0: `EriStepBar` and `EriInfoPopover` added) (3.0.1: grade colours of steps 1, 2 and 4 changed so the five grades can be told apart) (3.0.0: one token file (`tokens.css`, light by default, measured contrast), a stylesheet without a global reset, a header the host can control (`theme`, `onThemeChange`), `workflowHeader`, and the two shells `EriAppShell` and `EriStoryShell` (2.21.0 added EriPartBar and EriPartSwatch, and the "tiles" layout and card-level as-of line on EriFigureList (2.20.0 added EriNavDrawer, EriAppSidebar, EriBreadcrumbBar, header colour tokens and the `menu` prop on EriPageLayout))) | 2026-12-29 |
 | Published project instructions version | v2026.06.22 (id=120001, 5410 chars) — pkill, compaction hard stop, eri-cpr-app/eri-ef-app/eri-emissions/eri-job-status-modal in Tier 3 | 2026-06-22 |
 | Skills registry entry count | 30 skills in SKILLS_METADATA (includes eri-ef-app v2.0.0, eri-cpr-app v1.0.0) | 2026-06-18 |
 | Heartbeat auto-sync | Disabled — unattended registry mutation is replaced by administrator-approved skill releases | 2026-08-18 |
@@ -106,7 +106,7 @@ These are the ground-truth values. If any document, skill, or code contradicts t
 
 ## Standard components — canonical names and current version
 
-Package: `@eri/components` — current pin: **v3.1.0**
+Package: `@eri/components` — current pin: **v3.2.0**
 
 The components are listed in `packages/eri-components/README.md`. The six oldest are:
 
