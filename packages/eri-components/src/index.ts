@@ -31,6 +31,10 @@ export { default as EriStepBar } from './EriStepBar';
 export type { EriStep, EriStepBarProps, EriStepPhase, EriStepState } from './EriStepBar';
 export { default as EriInfoPopover } from './EriInfoPopover';
 export type { EriInfoPopoverProps } from './EriInfoPopover';
+export { default as EriGradeMark } from './EriGradeMark';
+export type { EriGrade, EriGradeMarkProps } from './EriGradeMark';
+export { default as EriGradeSquares } from './EriGradeSquares';
+export type { EriGradeSquare, EriGradeSquaresProps } from './EriGradeSquares';
 
 // Also export the status type
 export type { EriStatusValue } from './EriStatusBadge';
