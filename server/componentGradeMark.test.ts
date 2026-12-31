@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { EriGradeMark } from "../packages/eri-components/src";
-import type { EriGradeMarkProps } from "../packages/eri-components/src";
+import { EriGradeMark, EriGradeSquares } from "../packages/eri-components/src";
+import type { EriGradeMarkProps, EriGradeSquare, EriGradeSquaresProps } from "../packages/eri-components/src";
 
 const css = readFileSync("packages/eri-components/dist/eri-components.css", "utf8");
 const mark = (props: EriGradeMarkProps) => renderToStaticMarkup(createElement(EriGradeMark, props));
@@ -49,5 +49,44 @@ describe("EriGradeMark", () => {
       expect(rules(name).match(/(?:^|;)color:var\(--eri-grade-(\d)-fg\)/)?.[1], name).toBe(fill);
       expect(fill, name).toBe(typeof grade === "number" ? String(grade) : { yes: "3", no: "0" }[grade as string]);
     }
+  });
+});
+
+describe("EriGradeSquares", () => {
+  const squares = (actions: EriGradeSquare[], props: Partial<EriGradeSquaresProps> = {}) =>
+    renderToStaticMarkup(createElement(EriGradeSquares, { sections: [{ name: "Section one", actions }], ...props }));
+  const text = (html: string) => html.replace(/<[^>]+>/g, "");
+  const legend = (html: string) => Array.from(html.slice(0, html.indexOf("</ul>")).matchAll(/<li>(.*?)<\/li>/g), m => text(m[1]));
+
+  it.each(STATES)("draws %s in the mark's own colours and names the action and the word", (grade, name, word) => {
+    const html = squares([{ code: "A1:10", title: "Example action", grade, href: "/a" }], { legend: false });
+    expect(html).toContain(`<span class="eri-squares__box ${name}">A1:10</span>`);
+    expect(text(html.match(/<a href="\/a" class="eri-squares__go">.*?<\/a>/)![0])).toBe(`A1:10 ${word} Example action`);
+  });
+
+  it("is a link, a button or plain text, and uses the app's own link", () => {
+    const one = { code: "1", title: "Example", grade: 1 as const };
+    expect(squares([{ ...one, onClick: () => {} }])).toContain('<button type="button" class="eri-squares__go">');
+    expect(squares([one])).not.toMatch(/<a |<button/);
+    const Link = (props: object) => createElement("a", { ...props, "data-router": "" });
+    expect(squares([{ ...one, href: "/1" }], { linkComponent: Link })).toContain("data-router");
+  });
+
+  it("counts each word on its own in the legend, in the order of the scale", () => {
+    const grades: [EriGradeSquare["grade"], string?][] = [[null, "Read again"], ["yes"], [3], ["no"], [0], [3], [null, "Missing data"], ["not-relevant"]];
+    const html = squares(grades.map(([grade, label], i) => ({ code: `${i}`, title: "Example", grade, label })));
+    expect(legend(html)).toEqual(["Not started 1", "Advancing 2", "Yes 1", "No 1", "Not relevant 1", "Read again 1", "Missing data 1"]);
+  });
+
+  it("names each list by its section, and draws no legend without actions", () => {
+    const html = squares([]);
+    const id = html.match(/<strong id="([^"]+)">Section one/)![1];
+    expect(html).toContain(`aria-labelledby="${id}"`);
+    expect(html).not.toContain("eri-squares__legend");
+  });
+
+  it("keeps the word's line free, so it covers no square", () => {
+    expect(rules("eri-squares__detail")).toMatch(/(?=.*opacity:0)(?=.*position:absolute)(?=.*bottom:0)/);
+    expect(css).toContain(".eri-squares ul.eri-squares__list{padding-bottom:24px}");
   });
 });

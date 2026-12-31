@@ -116,6 +116,7 @@ Pass `menu` and the layout draws the one menu panel — a bare ☰ at the far ri
 | `EriStepBar` | The steps of a workflow in phases, with their state; on a phone previous, next and a list of all steps |
 | `EriInfoPopover` | "How it works", or a small info button: a titled box with structured text and links |
 | `EriGradeMark` | The grade of one action, always with its word: five grades, Yes and No, "Not relevant", or no grade |
+| `EriGradeSquares` | Every action at a glance: a square per action in its grade's colours, by section, with a legend |
 
 ### Design tokens (3.0.0)
 
@@ -205,7 +206,7 @@ Both are `EriPageLayout` with its settings chosen. `workflowHeader`, `breadcrumb
 
 ![Step bar and info popover, light and dark, desktop and phone](docs/2026-12-29-step-bar-info-popover/step-bar-info-popover-light-dark.png)
 
-### The grade mark (3.2.0)
+### The grade mark and the grade squares (3.2.0)
 
 ```tsx
 <EriGradeMark grade={2} />                            // Taking action
@@ -221,6 +222,8 @@ Both are `EriPageLayout` with its settings chosen. `workflowHeader`, `breadcrumb
 | `size` | `default`, 24px high on one line, or `small`, 18px, for a dense table |
 
 - One shape for every assessment. The word is always written out, at both sizes; there is no abbreviated form. A screen reader reads the word.
+- Give the reason with `label` ("Missing data") when it is known; plain "No grade" only when it is not.
+- Never add Yes to Advancing, or No to Not started, in a count: they are different scales that share a colour.
 - A solid edge is a grade, a dashed edge is not. Without colour the five grades go from light to dark (in dark mode from dark to light).
 - Yes has the colour of Advancing and No that of Not started: the word tells them apart.
 - In a narrow column the word breaks between words and is never cut. On paper the mark keeps its fill.
@@ -228,8 +231,30 @@ Both are `EriPageLayout` with its settings chosen. `workflowHeader`, `breadcrumb
 - It is not a control: put it inside your own link or button.
 - Nothing that exists changed: from 3.1.0, change the pin.
 
+
+```tsx
+<EriGradeSquares linkComponent={RouterLink} sections={[
+  { name: 'Section one', note: '1 of 2 under way', actions: [
+    { code: 'A1:1', title: 'Example action', grade: 2, href: '/actions/a1-1' },
+    { code: 'A1:2', title: 'Another action', grade: null, label: 'Missing data', href: '/actions/a1-2' },
+  ] },
+]} />
+```
+
+| `EriGradeSquares` | |
+|---|---|
+| `sections` | `{ name, note, actions }[]`. An action has `code` (up to five characters), `title`, `grade`, `label`, and `href` for a link or `onClick` for a button |
+| `legend` | The marks in use, with the number of actions. Default true; pass `false` when several stand together and draw your own |
+| `linkComponent` | Your router's link |
+
+- A square is 40 by 40 px. A screen reader reads the code, the grade's word and the title.
+- On hover and keyboard focus the word and the title stand on a line kept free under the section's squares: nothing is covered, nothing moves. A long title is cut there with "…". A touch screen has no hover: the word is where the square leads, and in the legend.
+- Codes are keys: each only once in a section.
+
 ![Every state, light, dark and black and white](docs/2026-12-31-grade-mark/grade-mark-states.png)
 ![Narrow and 200% zoom, light and dark](docs/2026-12-31-grade-mark/grade-mark-narrow-zoom.png)
+![Grade squares, light, dark and black and white](docs/2026-12-31-grade-mark/grade-squares.png)
+![Grade squares, narrow and 200% zoom](docs/2026-12-31-grade-mark/grade-squares-narrow-zoom.png)
 
 ### Moving from 2.21.0 to 3.0.0
 

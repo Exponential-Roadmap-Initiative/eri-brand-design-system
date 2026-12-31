@@ -264,9 +264,10 @@
 @media (pointer: coarse) { .eri-info-button { min-height: 44px; } .eri-info-button--icon { width: 44px; } .eri-popover__close { width: 44px; height: 44px; } .eri-popover__links a { min-height: 44px; } }
 @media print { .eri-steps, .eri-info-button { display: none; } }
 
-/* ---- 3.2.0: EriGradeMark. A solid edge is a grade, a dashed edge is not. Every fill has its own text colour, so the mark reads the same on any
+/* ---- 3.2.0: EriGradeMark and EriGradeSquares. A solid edge is a grade, a dashed edge is not. Every fill has its own text colour, so the mark reads the same on any
    surface. `print-color-adjust` keeps the fill on paper: browsers leave backgrounds out by default, and the white words would be too pale. ---- */
-.eri-grade { display: inline-block; box-sizing: border-box; max-width: 100%; padding: 2px 9px; border: 1px solid var(--eri-control-border); border-radius: 5px; background: var(--eri-surface-soft); color: var(--eri-ink); font: 600 13px/18px var(--eri-font-body); letter-spacing: normal; text-align: start; text-transform: none; white-space: normal; overflow-wrap: break-word; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.eri-grade, .eri-squares__box { box-sizing: border-box; border: 1px solid var(--eri-control-border); border-radius: 5px; background: var(--eri-surface-soft); color: var(--eri-ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.eri-grade { display: inline-block; max-width: 100%; padding: 2px 9px; font: 600 13px/18px var(--eri-font-body); letter-spacing: normal; text-align: start; text-transform: none; white-space: normal; overflow-wrap: break-word; }
 .eri-grade--small { padding: 0 6px; font-size: 12px; line-height: 16px; }
 .eri-grade--0, .eri-grade--no { background: var(--eri-grade-0-bg); color: var(--eri-grade-0-fg); }
 .eri-grade--1 { background: var(--eri-grade-1-bg); color: var(--eri-grade-1-fg); }
@@ -275,3 +276,23 @@
 .eri-grade--4 { border-color: var(--eri-grade-4-bg); background: var(--eri-grade-4-bg); color: var(--eri-grade-4-fg); }
 .eri-grade--not-relevant, .eri-grade--none { border-style: dashed; }
 .eri-grade--none { background: var(--eri-surface-muted); }
+
+.eri-squares { display: grid; gap: var(--eri-space-2); min-width: 0; font: 400 14px/20px var(--eri-font-body); color: var(--eri-ink); }
+.eri-squares ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.eri-squares li { margin: 0; }
+.eri-squares__legend { gap: var(--eri-space-1) var(--eri-space-4); }
+.eri-squares ul.eri-squares__legend { margin-bottom: var(--eri-space-1); }
+.eri-squares__section { min-width: 0; }
+.eri-squares__head { margin: 0 0 var(--eri-space-1); }
+.eri-squares__head span { color: var(--eri-muted); }
+/* The line kept free at the foot is where a square's word and title show: it covers no neighbour and moves nothing. */
+.eri-squares__list { position: relative; gap: var(--eri-space-1); }
+.eri-squares ul.eri-squares__list { padding-bottom: 24px; }
+/* The colours sit on the box inside the link, where a host's link colour and underline do not reach (inline-flex keeps the underline out). */
+.eri-squares__go { display: block; margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: inherit; font: inherit; text-decoration: none; }
+.eri-squares__go:is(a, button) { cursor: pointer; }
+.eri-squares__box { display: inline-flex; vertical-align: top; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 2px; font: 600 12px/1 var(--eri-font-body); white-space: nowrap; }
+.eri-squares__detail { position: absolute; bottom: 0; left: 0; right: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--eri-ink); opacity: 0; pointer-events: none; }
+.eri-squares__go:is(:hover, :focus-visible) .eri-squares__detail { opacity: 1; }
+.eri-squares__list:has(.eri-squares__go:hover) .eri-squares__go:not(:hover) .eri-squares__detail { opacity: 0; }
+.eri-squares__go:is(:hover, :focus-visible) { outline: 2px solid var(--eri-focus); outline-offset: 1px; }
