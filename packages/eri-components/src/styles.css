@@ -295,4 +295,5 @@
 .eri-squares__detail { position: absolute; bottom: 0; left: 0; right: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--eri-ink); opacity: 0; pointer-events: none; }
 .eri-squares__go:is(:hover, :focus-visible) .eri-squares__detail { opacity: 1; }
 .eri-squares__list:has(.eri-squares__go:hover) .eri-squares__go:not(:hover) .eri-squares__detail { opacity: 0; }
-.eri-squares__go:is(:hover, :focus-visible) { outline: 2px solid var(--eri-focus); outline-offset: 1px; }
+.eri-squares__go:hover { outline: 1px solid var(--eri-focus); outline-offset: 1px; }
+.eri-squares__go:focus-visible { outline: 2px solid var(--eri-focus); outline-offset: 1px; }
